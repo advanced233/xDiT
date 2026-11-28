@@ -1,0 +1,209 @@
+{
+  "baseline": "e5424f0b39a94a6768f67a49765752b7006501ec",
+  "gpu_indices": [
+    6,
+    7
+  ],
+  "numa": 1,
+  "start": "2026-11-28T16:17:06.288426+08:00",
+  "jobs": {
+    "fsdp2_cfg2_bf16_compile": {
+      "queued_at": "2026-11-28T16:17:23.129182+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "start": "2026-11-28T16:17:23.411237+08:00",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "38619",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase2.yaml",
+        "--output-dir",
+        "${RUN}/fsdp2_cfg2_bf16_compile",
+        "--runner-arg",
+        "fully_shard_degree=2",
+        "--runner-arg",
+        "memory_efficient_sharding=true",
+        "--runner-arg",
+        "use_cfg_parallel=true",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 38619,
+      "nccl_p2p_level": "PHB",
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T16:29:47.300670+08:00",
+      "load_or_init_until_compile_seconds": 617.6,
+      "load_and_warmup_until_inference_seconds": 677.6,
+      "elapsed_seconds": 743.91,
+      "foreign_processes": false,
+      "group": 1
+    },
+    "int8_cfg2_compile": {
+      "queued_at": "2026-11-28T16:29:47.319215+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "start": "2026-11-28T16:29:47.592639+08:00",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "58265",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase2.yaml",
+        "--output-dir",
+        "${RUN}/int8_cfg2_compile",
+        "--runner-arg",
+        "use_cfg_parallel=true",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "use_torch_compile=true",
+        "--runner-arg",
+        "memory_efficient_replicated_load=true"
+      ],
+      "port": 58265,
+      "nccl_p2p_level": "PHB",
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T16:48:52.832444+08:00",
+      "load_or_init_until_compile_seconds": 905.4,
+      "load_and_warmup_until_inference_seconds": 1094.4,
+      "elapsed_seconds": 1145.24,
+      "foreign_processes": false,
+      "group": 2
+    },
+    "fsdp2_ulysses2_bf16_compile": {
+      "queued_at": "2026-11-28T16:48:52.835170+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "start": "2026-11-28T16:48:53.114764+08:00",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "35559",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase2.yaml",
+        "--output-dir",
+        "${RUN}/fsdp2_ulysses2_bf16_compile",
+        "--runner-arg",
+        "fully_shard_degree=2",
+        "--runner-arg",
+        "memory_efficient_sharding=true",
+        "--runner-arg",
+        "ulysses_degree=2",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 35559,
+      "nccl_p2p_level": "PHB",
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T17:03:58.123013+08:00",
+      "load_or_init_until_compile_seconds": 745.9,
+      "load_and_warmup_until_inference_seconds": 824.9,
+      "elapsed_seconds": 905.01,
+      "foreign_processes": false,
+      "group": 3
+    },
+    "single_bf16_offload": {
+      "queued_at": "2026-11-28T17:03:58.372194+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6
+      ],
+      "start": "2026-11-28T17:03:58.619339+08:00",
+      "command": [
+        "${ENV}/bin/python",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase2.yaml",
+        "--output-dir",
+        "${RUN}/single_bf16_offload",
+        "--runner-arg",
+        "enable_model_cpu_offload=true"
+      ],
+      "port": 50687,
+      "nccl_p2p_level": null,
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T17:22:36.770659+08:00",
+      "load_and_warmup_until_inference_seconds": 833.4,
+      "elapsed_seconds": 1118.16,
+      "foreign_processes": false,
+      "group": 4
+    },
+    "single_int8_compile": {
+      "queued_at": "2026-11-28T17:22:37.037767+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6
+      ],
+      "start": "2026-11-28T17:22:37.286659+08:00",
+      "command": [
+        "${ENV}/bin/python",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase2.yaml",
+        "--output-dir",
+        "${RUN}/single_int8_compile",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 54437,
+      "nccl_p2p_level": null,
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T17:37:54.955498+08:00",
+      "load_or_init_until_compile_seconds": 733.7,
+      "load_and_warmup_until_inference_seconds": 832.7,
+      "elapsed_seconds": 917.68,
+      "foreign_processes": false,
+      "group": 5
+    }
+  },
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "torchao": "0.18.0+cu126",
+    "diffusers": "0.41.0",
+    "transformers": "5.20.2"
+  },
+  "cpu": {
+    "command": [
+      "${ENV}/bin/python",
+      "-m",
+      "pytest",
+      "tests/integration/cpu/model_executor/pipelines/test_wan_cfg_parallel.py",
+      "-v",
+      "-o",
+      "cache_dir=${RUN}/pytest-cache",
+      "--basetemp",
+      "${RUN}/pytest-tmp"
+    ],
+    "status": "PASSED",
+    "returncode": 0,
+    "elapsed_seconds": 16.09
+  },
+  "finish": "2026-11-28T17:37:54.982626+08:00"
+}

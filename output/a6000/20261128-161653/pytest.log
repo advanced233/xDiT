@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.22, pytest-9.1.1, pluggy-1.7.0 -- ${ENV}/bin/python
+cachedir: ${RUN}/pytest-cache
+rootdir: ${REPO}
+configfile: pytest.ini
+plugins: anyio-4.15.1, timeout-2.4.0
+collecting ... collected 1 item
+
+tests/integration/cpu/model_executor/pipelines/test_wan_cfg_parallel.py::test_wan22_t2v_cfg_parallel_matches_single_process PASSED [100%]
+
+============================== 1 passed in 13.77s ==============================

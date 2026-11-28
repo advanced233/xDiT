@@ -1,0 +1,118 @@
+W1128 16:17:29.984000 1578696 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 16:17:30.015000 1578696 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 16:17:30.035000 1578697 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 16:17:30.065000 1578697 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+DEBUG 11-28 16:17:32 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-28 16:17:32 [args.py:1494] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 16:17:32 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+DEBUG 11-28 16:17:32 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-28 16:17:32 [args.py:1494] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 16:17:32 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+INFO 11-28 16:17:32 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 16:17:32 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 16:17:32 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 16:17:32 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 16:17:32 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 16:17:32 [runner_utils.py:30] Initializing model: Wan2.2-T2V
+INFO 11-28 16:17:32 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 16:17:32 [runner_utils.py:30] Loading model pipeline...
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+INFO 11-28 16:17:33 [runner_utils.py:30] Text encoder 'text_encoder' will be filled blockwise from disk.
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Couldn't connect to the Hub: Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]
+Loading pipeline components...:  50%|█████     | 3/6 [00:01<00:01,  1.53it/s]
+Loading pipeline components...:  67%|██████▋   | 4/6 [00:02<00:00,  2.11it/s]
+Loading pipeline components...: 100%|██████████| 6/6 [00:02<00:00,  2.90it/s]
+WARNING 11-28 16:17:35 [logger.py:126] Model parallel is not initialized, initializing...
+INFO 11-28 16:17:35 [runner_utils.py:30] Initializing runtime state...
+WARNING 11-28 16:17:35 [logger.py:126] Using SDPA_FLASH as attention backend.
+INFO 11-28 16:17:35 [runner_utils.py:30] Skipping FSDP wrapping for vae...
+INFO 11-28 16:17:35 [runner_utils.py:30] Sharding text_encoder with FSDP... (host cur/anon/file: ? GB, VRAM: 0.25GB)
+INFO 11-28 16:17:37 [runner_utils.py:30]   self-fill Wan-AI/Wan2.2-T2V-A14B-Diffusers/text_encoder block 0: host cur/anon/file ? GB, VRAM 0.64GB
+INFO 11-28 16:17:40 [runner_utils.py:30]   self-fill Wan-AI/Wan2.2-T2V-A14B-Diffusers/text_encoder block 8: host cur/anon/file ? GB, VRAM 0.64GB
+INFO 11-28 16:17:43 [runner_utils.py:30]   self-fill Wan-AI/Wan2.2-T2V-A14B-Diffusers/text_encoder block 16: host cur/anon/file ? GB, VRAM 0.64GB
+INFO 11-28 16:17:49 [runner_utils.py:30] Sharded text_encoder. (host cur/anon/file: ? GB, VRAM: 0.25GB)
+INFO 11-28 16:17:49 [runner_utils.py:30] Skipping FSDP wrapping for tokenizer...
+INFO 11-28 16:17:49 [runner_utils.py:30] Component tokenizer has no .to() method, skipping device move.
+INFO 11-28 16:17:49 [runner_utils.py:30] Sharding transformer with FSDP... (host cur/anon/file: ? GB, VRAM: 0.25GB)
+INFO 11-28 16:18:19 [runner_utils.py:30]   self-fill transformer block 0: host cur/anon/file ? GB, VRAM 0.96GB
+INFO 11-28 16:20:15 [runner_utils.py:30]   self-fill transformer block 8: host cur/anon/file ? GB, VRAM 3.85GB
+INFO 11-28 16:20:50 [runner_utils.py:30]   self-fill transformer block 16: host cur/anon/file ? GB, VRAM 6.74GB
+INFO 11-28 16:21:57 [runner_utils.py:30]   self-fill transformer block 24: host cur/anon/file ? GB, VRAM 9.62GB
+INFO 11-28 16:22:55 [runner_utils.py:30]   self-fill transformer block 32: host cur/anon/file ? GB, VRAM 12.51GB
+INFO 11-28 16:24:11 [runner_utils.py:30] Sharded transformer. (host cur/anon/file: ? GB, VRAM: 15.01GB)
+INFO 11-28 16:24:11 [runner_utils.py:30] Skipping FSDP wrapping for scheduler...
+INFO 11-28 16:24:11 [runner_utils.py:30] Component scheduler has no .to() method, skipping device move.
+INFO 11-28 16:24:11 [runner_utils.py:30] Sharding transformer_2 with FSDP... (host cur/anon/file: ? GB, VRAM: 15.01GB)
+INFO 11-28 16:24:48 [runner_utils.py:30]   self-fill transformer_2 block 0: host cur/anon/file ? GB, VRAM 15.72GB
+INFO 11-28 16:26:41 [runner_utils.py:30]   self-fill transformer_2 block 8: host cur/anon/file ? GB, VRAM 18.60GB
+INFO 11-28 16:26:55 [runner_utils.py:30]   self-fill transformer_2 block 16: host cur/anon/file ? GB, VRAM 21.49GB
+INFO 11-28 16:27:16 [runner_utils.py:30]   self-fill transformer_2 block 24: host cur/anon/file ? GB, VRAM 24.38GB
+INFO 11-28 16:27:28 [runner_utils.py:30]   self-fill transformer_2 block 32: host cur/anon/file ? GB, VRAM 27.27GB
+INFO 11-28 16:27:41 [runner_utils.py:30] Sharded transformer_2. (host cur/anon/file: ? GB, VRAM: 29.77GB)
+INFO 11-28 16:27:41 [runner_utils.py:30] Torch.compile enabled. Warming up torch compiler ...
+
+  0%|          | 0/10 [00:00<?, ?it/s]${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+
+ 10%|█         | 1/10 [00:11<01:41, 11.31s/it]
+ 20%|██        | 2/10 [00:16<00:59,  7.47s/it]
+ 30%|███       | 3/10 [00:20<00:43,  6.26s/it]
+ 40%|████      | 4/10 [00:25<00:34,  5.69s/it]
+ 50%|█████     | 5/10 [00:30<00:26,  5.37s/it]
+ 60%|██████    | 6/10 [00:35<00:20,  5.18s/it]
+ 70%|███████   | 7/10 [00:40<00:15,  5.06s/it]
+ 80%|████████  | 8/10 [00:45<00:09,  4.99s/it]
+ 90%|█████████ | 9/10 [00:49<00:04,  4.94s/it]
+100%|██████████| 10/10 [00:54<00:00,  4.91s/it]
+100%|██████████| 10/10 [00:54<00:00,  5.47s/it]
+INFO 11-28 16:28:41 [runner_utils.py:30] Model initialization complete.
+INFO 11-28 16:28:41 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 16:28:41 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 16:28:41 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 16:28:41 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 16:28:41 [runner_utils.py:30] Running model...
+INFO 11-28 16:28:41 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+
+ 10%|█         | 1/10 [00:04<00:43,  4.85s/it]
+ 20%|██        | 2/10 [00:09<00:38,  4.85s/it]
+ 30%|███       | 3/10 [00:14<00:33,  4.85s/it]
+ 40%|████      | 4/10 [00:19<00:29,  4.86s/it]
+ 50%|█████     | 5/10 [00:24<00:24,  4.87s/it]
+ 60%|██████    | 6/10 [00:29<00:19,  4.87s/it]
+ 70%|███████   | 7/10 [00:34<00:14,  4.87s/it]
+ 80%|████████  | 8/10 [00:38<00:09,  4.88s/it]
+ 90%|█████████ | 9/10 [00:43<00:04,  4.87s/it]
+100%|██████████| 10/10 [00:48<00:00,  4.88s/it]
+100%|██████████| 10/10 [00:48<00:00,  4.87s/it]
+INFO 11-28 16:29:34 [runner_utils.py:30] Iteration 1 completed in 52.35s
+INFO 11-28 16:29:34 [runner_utils.py:30] Average time over 1 runs: 52.35s
+INFO 11-28 16:29:34 [runner_utils.py:30] Total time spent: 53.00s
+[bench] 480p_33f_speed p0 s42 r0: pipeline 52.29s, DiT 48.23s
+[bench] 480p_33f_speed p0 s42 r0: pipeline 52.35s, DiT 48.47s
+[bench] results in ${RUN}/fsdp2_cfg2_bf16_compile
+INFO 11-28 16:29:37 [runner_utils.py:30] Cleaned up resources.
