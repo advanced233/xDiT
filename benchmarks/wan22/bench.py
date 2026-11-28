@@ -193,38 +193,75 @@ def _git_state():
         return {"error": f"{type(exc).__name__}: {exc}"}
 
 
-def _environment(config, namespace):
+def _device_info():
     device = torch.cuda.current_device()
     props = torch.cuda.get_device_properties(device)
+    uuid = _device_uuid()
     driver = None
     try:
         driver = subprocess.run(
-            ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader", f"--id={_device_uuid()}"],
+            ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader", f"--id={uuid}"],
             capture_output=True,
             text=True,
             check=True,
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         pass
-    runner_view = {key: value for key, value in namespace.items() if key not in {"prompt", "negative_prompt"}}
     return {
+        "name": props.name,
+        "uuid": uuid,
+        "capability": f"{props.major}.{props.minor}",
+        "total_memory_gib": props.total_memory / GIB,
+        "driver": driver,
+        "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+    }
+
+
+def _gather_to_last_rank(payload):
+    """Gather one JSON-serializable payload per rank onto the last (writer) rank.
+
+    Returns a rank-ordered list on the writer rank (or ``[payload]`` when
+    single-process / single-rank), and ``None`` on non-writer ranks.
+    """
+    if not (torch.distributed.is_available() and torch.distributed.is_initialized()):
+        return [payload]
+    world_size = torch.distributed.get_world_size()
+    if world_size <= 1:
+        return [payload]
+    dst = world_size - 1
+    gathered = [None] * world_size if torch.distributed.get_rank() == dst else None
+    torch.distributed.gather_object(payload, gathered, dst=dst)
+    return gathered
+
+
+def _merge_rank_run_metrics(local_memory, local_foreign, gathered_ranks):
+    """Attach per-rank memory metrics and aggregate foreign processes for multi-rank runs."""
+    memory = dict(local_memory)
+    foreign = list(local_foreign)
+    if gathered_ranks and len(gathered_ranks) > 1:
+        memory["per_rank"] = [{"rank": entry["rank"], **entry["memory"]} for entry in gathered_ranks]
+        foreign = [
+            {**proc, "rank": entry["rank"]} for entry in gathered_ranks for proc in entry.get("foreign_processes", [])
+        ]
+    return memory, foreign
+
+
+def _environment(config, namespace, *, device_info=None, rank_info=None):
+    runner_view = {key: value for key, value in namespace.items() if key not in {"prompt", "negative_prompt"}}
+    env = {
         "argv": sys.argv,
         "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "versions": _versions(),
         "git": _git_state(),
-        "device": {
-            "name": props.name,
-            "uuid": _device_uuid(),
-            "capability": f"{props.major}.{props.minor}",
-            "total_memory_gib": props.total_memory / GIB,
-            "driver": driver,
-            "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
-        },
+        "device": device_info if device_info is not None else _device_info(),
         "world_size": int(os.environ.get("WORLD_SIZE", "1")),
         "config": {key: value for key, value in config.items() if key != "prompts"},
         "prompts": config["prompts"],
         "runner_args": runner_view,
     }
+    if rank_info and len(rank_info) > 1:
+        env["ranks"] = rank_info
+    return env
 
 
 def _components(model):
@@ -252,6 +289,14 @@ def _summarize(records):
     rows = []
     for (case, prompt_index, seed), runs in groups.items():
         clean = [run for run in runs if not run["foreign_processes"]] or runs
+        per_rank_lists = [run["memory"].get("per_rank") for run in clean if run["memory"].get("per_rank")]
+        if per_rank_lists:
+            all_rank_mem = [entry for entries in per_rank_lists for entry in entries]
+            dit_peak_max = max((entry["dit_peak_gib"] or 0.0) for entry in all_rank_mem)
+            run_peak_max = max((entry["run_peak_gib"] or 0.0) for entry in all_rank_mem)
+        else:
+            dit_peak_max = max((run["memory"]["dit_peak_gib"] or 0.0) for run in clean)
+            run_peak_max = max((run["memory"]["run_peak_gib"] or 0.0) for run in clean)
         row = {
             "case": case,
             "prompt_index": prompt_index,
@@ -260,9 +305,14 @@ def _summarize(records):
             "clean_repeats": sum(1 for run in runs if not run["foreign_processes"]),
             "pipeline_s_median": statistics.median(run["pipeline_s"] for run in clean),
             "dit_ms_median": statistics.median(run["dit"]["total_ms"] for run in clean),
-            "dit_peak_gib_max": max((run["memory"]["dit_peak_gib"] or 0.0) for run in clean),
-            "run_peak_gib_max": max((run["memory"]["run_peak_gib"] or 0.0) for run in clean),
+            "dit_peak_gib_max": dit_peak_max,
+            "run_peak_gib_max": run_peak_max,
         }
+        if per_rank_lists:
+            for rank_idx in sorted({entry["rank"] for entry in all_rank_mem}):
+                rank_entries = [entry for entry in all_rank_mem if entry["rank"] == rank_idx]
+                row[f"rank{rank_idx}_dit_peak_gib_max"] = max((entry["dit_peak_gib"] or 0.0) for entry in rank_entries)
+                row[f"rank{rank_idx}_run_peak_gib_max"] = max((entry["run_peak_gib"] or 0.0) for entry in rank_entries)
         for name in clean[0]["dit"]["components"]:
             stats = [run["dit"]["components"][name] for run in clean]
             row[f"{name}_steps"] = stats[0]["steps"]
@@ -302,17 +352,22 @@ def main():
     )
     model = runner.model
     torch.cuda.synchronize()
+    rank = (
+        torch.distributed.get_rank() if (torch.distributed.is_available() and torch.distributed.is_initialized()) else 0
+    )
     load = {
         "resident_gib": _gib(torch.cuda.memory_allocated()),
         "load_peak_gib": _gib(torch.cuda.max_memory_allocated()),
     }
+    device_info = _device_info()
+    rank_info = _gather_to_last_rank({"rank": rank, "device": device_info, "load": load})
     if writer:
-        environment = _environment(config, namespace)
+        environment = _environment(config, namespace, device_info=device_info, rank_info=rank_info)
         environment["load"] = load
         (output_dir / "env.json").write_text(json.dumps(environment, indent=2, default=str))
 
     timer = ComponentCallTimer(_components(model), track_peak_memory=True, nvtx=cli.nsys_capture)
-    uuid = _device_uuid()
+    uuid = device_info["uuid"]
     records = []
     for case in config["cases"]:
         name = case["name"]
@@ -340,7 +395,17 @@ def main():
                     # covers DiT plus VAE decode; the text-encoding peak before it comes from the timer.
                     run_peak = max(torch.cuda.max_memory_allocated(), dit.get("pre_call_peak_bytes") or 0)
                     after = gpu_snapshot(uuids=[uuid], own_pids=[os.getpid()])
-                    foreign = before.get("foreign_processes", []) + after.get("foreign_processes", [])
+                    local_foreign = before.get("foreign_processes", []) + after.get("foreign_processes", [])
+                    local_memory = {
+                        **load,
+                        "pre_dit_peak_gib": _gib(dit.get("pre_call_peak_bytes")),
+                        "dit_peak_gib": _gib(dit.get("call_peak_bytes")),
+                        "run_peak_gib": _gib(run_peak),
+                    }
+                    gathered_run = _gather_to_last_rank(
+                        {"rank": rank, "memory": local_memory, "foreign_processes": local_foreign}
+                    )
+                    memory, foreign = _merge_rank_run_metrics(local_memory, local_foreign, gathered_run)
                     record = {
                         "case": name,
                         "prompt_index": prompt_index,
@@ -349,12 +414,7 @@ def main():
                         **{key: input_args.get(key) for key in CASE_KEYS},
                         "pipeline_s": timings[-1],
                         "dit": {key: value for key, value in dit.items() if not key.endswith("_bytes")},
-                        "memory": {
-                            **load,
-                            "pre_dit_peak_gib": _gib(dit.get("pre_call_peak_bytes")),
-                            "dit_peak_gib": _gib(dit.get("call_peak_bytes")),
-                            "run_peak_gib": _gib(run_peak),
-                        },
+                        "memory": memory,
                         "gpu_before": before,
                         "gpu_after": after,
                         "foreign_processes": foreign,

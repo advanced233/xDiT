@@ -204,3 +204,143 @@ def test_snapshot_reports_a_missing_or_failing_nvidia_smi(error):
 
     assert set(snapshot) == {"error"}
     assert type(error).__name__ in snapshot["error"]
+
+
+@pytest.fixture
+def wan22_bench(monkeypatch):
+    import importlib.util
+    from pathlib import Path
+
+    # bench.py imports xfuser.runner, which fills RANK/WORLD_SIZE when unset.
+    for key in ("RANK", "WORLD_SIZE", "MASTER_ADDR", "MASTER_PORT"):
+        monkeypatch.setenv(key, "")
+        monkeypatch.delenv(key, raising=False)
+    repo_root = Path(__file__).resolve().parents[4]
+    bench_path = repo_root / "benchmarks" / "wan22" / "bench.py"
+    spec = importlib.util.spec_from_file_location("wan22_bench_unit", bench_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module, repo_root
+
+
+def test_phase2_yaml_config_loads_for_m8_speed_benchmark(wan22_bench):
+    bench, repo_root = wan22_bench
+    config = bench._load_config(repo_root / "benchmarks" / "wan22" / "configs" / "phase2.yaml", overrides=[])
+
+    assert config["runner_args"]["model"] == "Wan2.2-T2V"
+    assert config["runner_args"]["attention_backend"] == "SDPA_FLASH"
+    assert config["runner_args"]["guidance_scale"] == 4.0
+    assert config["runner_args"]["guidance_scale_2"] == 3.0
+    assert config["runner_args"]["flow_shift"] == 12
+    assert len(config["cases"]) == 1
+    case = config["cases"][0]
+    assert case["name"] == "480p_33f_speed"
+    assert (case["height"], case["width"], case["num_frames"], case["num_inference_steps"]) == (480, 832, 33, 10)
+    assert case["save_videos"] == "none"
+    assert len(case["prompts"]) == 1
+
+
+def test_bench_single_rank_metrics_and_summary_keep_existing_schema(wan22_bench):
+    bench, _ = wan22_bench
+    local_mem = {
+        "resident_gib": 28.0,
+        "load_peak_gib": 30.0,
+        "pre_dit_peak_gib": 31.0,
+        "dit_peak_gib": 33.0,
+        "run_peak_gib": 34.0,
+    }
+    memory, foreign = bench._merge_rank_run_metrics(
+        local_mem,
+        [],
+        [{"rank": 0, "memory": local_mem, "foreign_processes": []}],
+    )
+    assert memory == local_mem
+    assert "per_rank" not in memory
+    assert foreign == []
+
+    env = bench._environment(
+        {"prompts": ["p"], "cases": []},
+        {"model": "Wan2.2-T2V"},
+        device_info={"name": "A6000", "uuid": "GPU-0"},
+        rank_info=[{"rank": 0, "device": {"uuid": "GPU-0"}, "load": {"resident_gib": 28.0}}],
+    )
+    assert env["device"] == {"name": "A6000", "uuid": "GPU-0"}
+    assert "ranks" not in env
+
+    record = {
+        "case": "480p_33f_speed",
+        "prompt_index": 0,
+        "seed": 42,
+        "pipeline_s": 50.0,
+        "dit": {
+            "total_ms": 45000.0,
+            "components": {"transformer": {"steps": 6, "calls": 12, "total_ms": 30000.0, "step_ms_median": 5000.0}},
+        },
+        "memory": memory,
+        "foreign_processes": foreign,
+    }
+    (row,) = bench._summarize([record])
+    assert row["dit_peak_gib_max"] == 33.0
+    assert row["run_peak_gib_max"] == 34.0
+    assert not any(key.startswith("rank") for key in row)
+
+
+def test_bench_multi_rank_env_memory_and_summary_record_every_rank(wan22_bench):
+    bench, _ = wan22_bench
+    mem0 = {
+        "resident_gib": 28.0,
+        "load_peak_gib": 30.0,
+        "pre_dit_peak_gib": 31.5,
+        "dit_peak_gib": 36.0,
+        "run_peak_gib": 37.5,
+    }
+    mem1 = {
+        "resident_gib": 28.5,
+        "load_peak_gib": 30.5,
+        "pre_dit_peak_gib": 31.0,
+        "dit_peak_gib": 34.0,
+        "run_peak_gib": 35.0,
+    }
+    gathered = [
+        {"rank": 0, "memory": mem0, "foreign_processes": [{"pid": 123, "gpu_uuid": "GPU-0"}]},
+        {"rank": 1, "memory": mem1, "foreign_processes": []},
+    ]
+    memory, foreign = bench._merge_rank_run_metrics(mem1, [], gathered)
+
+    assert memory["dit_peak_gib"] == 34.0
+    assert memory["run_peak_gib"] == 35.0
+    assert memory["per_rank"] == [{"rank": 0, **mem0}, {"rank": 1, **mem1}]
+    assert foreign == [{"pid": 123, "gpu_uuid": "GPU-0", "rank": 0}]
+
+    rank_info = [
+        {"rank": 0, "device": {"uuid": "GPU-0"}, "load": {"resident_gib": 28.0, "load_peak_gib": 30.0}},
+        {"rank": 1, "device": {"uuid": "GPU-1"}, "load": {"resident_gib": 28.5, "load_peak_gib": 30.5}},
+    ]
+    env = bench._environment(
+        {"prompts": ["p"], "cases": []},
+        {"model": "Wan2.2-T2V"},
+        device_info={"uuid": "GPU-1"},
+        rank_info=rank_info,
+    )
+    assert env["device"] == {"uuid": "GPU-1"}
+    assert env["ranks"] == rank_info
+
+    record = {
+        "case": "480p_33f_speed",
+        "prompt_index": 0,
+        "seed": 42,
+        "pipeline_s": 25.0,
+        "dit": {
+            "total_ms": 22000.0,
+            "components": {"transformer": {"steps": 6, "calls": 6, "total_ms": 14000.0, "step_ms_median": 2300.0}},
+        },
+        "memory": memory,
+        "foreign_processes": [],
+    }
+    (row,) = bench._summarize([record])
+    assert row["dit_peak_gib_max"] == 36.0
+    assert row["run_peak_gib_max"] == 37.5
+    assert row["rank0_dit_peak_gib_max"] == 36.0
+    assert row["rank0_run_peak_gib_max"] == 37.5
+    assert row["rank1_dit_peak_gib_max"] == 34.0
+    assert row["rank1_run_peak_gib_max"] == 35.0

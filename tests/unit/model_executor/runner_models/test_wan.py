@@ -44,3 +44,48 @@ def test_wan21_t2v_1_3b_rejects_ulysses_degree_that_splits_a_head():
 
 def test_wan21_t2v_14b_keeps_accepting_ulysses_degree_8():
     _build("Wan2.1-T2V", ulysses_degree=8)
+
+
+@pytest.mark.parametrize(
+    ("model_name", "extra"),
+    [
+        ("Wan2.2-T2V", {}),
+        ("Wan2.2-T2V", {"fully_shard_degree": 2}),
+        ("Wan2.1-T2V", {}),
+        ("Wan2.1-T2V-1.3B", {}),
+    ],
+)
+def test_wan_t2v_accepts_cfg_parallel(model_name, extra):
+    model = _build(model_name, use_cfg_parallel=True, **extra)
+    assert model._calculate_hybrid_attention_step_multiplier({"guidance_scale": 4.0}) == 1
+    assert model._calculate_hybrid_attention_step_multiplier({"guidance_scale": 1.0}) == 1
+
+
+def test_wan_t2v_hybrid_attention_step_multiplier_doubles_without_cfg_parallel():
+    model = _build("Wan2.2-T2V", use_cfg_parallel=False)
+    assert model._calculate_hybrid_attention_step_multiplier({"guidance_scale": 4.0}) == 2
+    assert model._calculate_hybrid_attention_step_multiplier({"guidance_scale": 1.0}) == 1
+
+
+def test_wan22_t2v_load_model_uses_xfuser_wan_pipeline(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from xfuser.model_executor.models.runner_models import wan
+
+    model = _build("Wan2.2-T2V", use_cfg_parallel=True)
+    t1, t2 = object(), object()
+    model.loader = MagicMock()
+    model.loader.load_transformer.side_effect = [t1, t2]
+    model.loader.plan_text_encoders.return_value = ({}, None)
+
+    sentinel_pipe = object()
+    from_pretrained = MagicMock(return_value=sentinel_pipe)
+    monkeypatch.setattr(wan.xFuserWanPipeline, "from_pretrained", from_pretrained)
+
+    pipe = model._load_model()
+
+    assert pipe is sentinel_pipe
+    from_pretrained.assert_called_once()
+    kwargs = from_pretrained.call_args.kwargs
+    assert kwargs["transformer"] is t1
+    assert kwargs["transformer_2"] is t2

@@ -9,6 +9,7 @@ from diffusers.utils import load_image
 from safetensors.torch import load_file
 
 from xfuser import xFuserArgs
+from xfuser.model_executor.pipelines.pipeline_wan import xFuserWanPipeline
 from xfuser.model_executor.pipelines.pipeline_wan_i2v import (
     xFuserWanImageToVideoPipeline,
 )
@@ -640,6 +641,7 @@ class xFuserWan21T2VModel(xFuserWanModel):
         ulysses_degree=True,
         ring_degree=True,
         fully_shard_degree=True,
+        use_cfg_parallel=True,
         use_fp8_gemms=True,
         use_fp4_gemms=True,
         use_fp6_gemms=True,
@@ -702,7 +704,6 @@ class xFuserWan21T2VModel(xFuserWanModel):
         self.pipe.scheduler.config.flow_shift = input_args["flow_shift"]
 
     def _load_model(self) -> DiffusionPipeline:
-        from diffusers import WanPipeline
         from xfuser.model_executor.models.transformers.transformer_wan import (
             xFuserWanTransformer3DWrapper,
         )
@@ -712,7 +713,7 @@ class xFuserWan21T2VModel(xFuserWanModel):
             init_kwargs={"attention_kwargs": _build_attention_kwargs(self.config)},
         )
         te_kwargs, te_quant = self.loader.plan_text_encoders()
-        pipe = WanPipeline.from_pretrained(
+        pipe = xFuserWanPipeline.from_pretrained(
             pretrained_model_name_or_path=self.settings.model_name,
             torch_dtype=torch.bfloat16,
             transformer=transformer,
@@ -860,7 +861,6 @@ class xFuserWan22T2VModel(xFuserWan21T2VModel):
         }
 
     def _load_model(self) -> DiffusionPipeline:
-        from diffusers import WanPipeline
         from xfuser.model_executor.models.transformers.transformer_wan import (
             xFuserWanTransformer3DWrapper,
         )
@@ -871,7 +871,7 @@ class xFuserWan22T2VModel(xFuserWan21T2VModel):
             xFuserWanTransformer3DWrapper, subfolder="transformer_2", init_kwargs=attn_kwargs
         )
         te_kwargs, te_quant = self.loader.plan_text_encoders()
-        pipe = WanPipeline.from_pretrained(
+        pipe = xFuserWanPipeline.from_pretrained(
             pretrained_model_name_or_path=self.settings.model_name,
             torch_dtype=torch.bfloat16,
             transformer=transformer,
