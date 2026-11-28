@@ -1,0 +1,41 @@
+{
+  "baseline": "075bf67733c81dd80a772593fd306349c8add825",
+  "start": "2026-11-28T19:18:04.828620+08:00",
+  "jobs": {
+    "pytest_tp_gpu": {
+      "queued_at": "2026-11-28T19:18:05.528785+08:00",
+      "status": "FAILED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "numa": 1,
+      "start": "2026-11-28T19:18:05.805325+08:00",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "pytest",
+        "tests/integration/accelerator/model_executor/test_wan_tensor_parallel_gpu.py",
+        "-v",
+        "-o",
+        "cache_dir=${WORKFLOW}/pytest-cache",
+        "--basetemp",
+        "${WORKFLOW}/pytest-tmp"
+      ],
+      "port": 30021,
+      "nccl_p2p_level": "PHB",
+      "returncode": 1,
+      "reason": "进程退出码 1，见完整日志",
+      "resources_released_at": "2026-11-28T19:18:41.019445+08:00",
+      "elapsed_seconds": 35.22
+    }
+  },
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "torchao": "0.18.0+cu126",
+    "diffusers": "0.41.0",
+    "transformers": "5.20.2"
+  },
+  "blocked": "TP 正确性门禁未通过，A14B 未加载",
+  "finish": "2026-11-28T19:18:41.021944+08:00"
+}
