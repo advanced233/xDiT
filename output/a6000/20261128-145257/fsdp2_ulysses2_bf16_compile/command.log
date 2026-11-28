@@ -1,0 +1,207 @@
+W1128 15:16:09.254000 1349958 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 15:16:09.285000 1349958 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+W1128 15:16:09.587000 1349959 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 15:16:09.619000 1349959 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+DEBUG 11-28 15:16:11 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+WARNING 11-28 15:16:11 [args.py:1494] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 15:16:11 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+DEBUG 11-28 15:16:12 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-28 15:16:12 [args.py:1494] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 15:16:12 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+INFO 11-28 15:16:12 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 15:16:12 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 15:16:12 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 15:16:12 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 15:16:12 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 15:16:12 [runner_utils.py:30] Initializing model: Wan2.2-T2V
+INFO 11-28 15:16:12 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 15:16:12 [runner_utils.py:30] Loading model pipeline...
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+
+Loading checkpoint shards:   0%|          | 0/12 [00:00<?, ?it/s]
+Loading checkpoint shards:   8%|▊         | 1/12 [00:59<10:52, 59.28s/it]
+Loading checkpoint shards:  17%|█▋        | 2/12 [01:56<09:41, 58.11s/it]
+Loading checkpoint shards:  25%|██▌       | 3/12 [02:55<08:46, 58.47s/it]
+Loading checkpoint shards:  33%|███▎      | 4/12 [03:51<07:40, 57.54s/it]
+Loading checkpoint shards:  42%|████▏     | 5/12 [04:49<06:44, 57.82s/it]
+Loading checkpoint shards:  50%|█████     | 6/12 [05:49<05:51, 58.57s/it]
+Loading checkpoint shards:  58%|█████▊    | 7/12 [06:58<05:09, 61.85s/it]
+Loading checkpoint shards:  67%|██████▋   | 8/12 [07:55<04:01, 60.45s/it]
+Loading checkpoint shards:  75%|███████▌  | 9/12 [08:59<03:03, 61.30s/it]
+Loading checkpoint shards:  83%|████████▎ | 10/12 [10:03<02:04, 62.14s/it]
+Loading checkpoint shards:  92%|█████████▏| 11/12 [11:14<01:04, 64.84s/it]
+Loading checkpoint shards: 100%|██████████| 12/12 [12:01<00:00, 59.60s/it]
+Loading checkpoint shards: 100%|██████████| 12/12 [12:01<00:00, 60.15s/it]
+
+Loading checkpoint shards:   0%|          | 0/12 [00:00<?, ?it/s]
+Loading checkpoint shards:   8%|▊         | 1/12 [01:15<13:46, 75.13s/it]
+Loading checkpoint shards:  17%|█▋        | 2/12 [02:30<12:33, 75.36s/it]
+Loading checkpoint shards:  25%|██▌       | 3/12 [03:44<11:10, 74.51s/it]
+Loading checkpoint shards:  33%|███▎      | 4/12 [05:06<10:19, 77.50s/it]
+Loading checkpoint shards:  42%|████▏     | 5/12 [06:54<10:21, 88.75s/it]
+Loading checkpoint shards:  50%|█████     | 6/12 [09:22<10:52, 108.82s/it]
+Loading checkpoint shards:  58%|█████▊    | 7/12 [11:46<10:01, 120.25s/it]
+Loading checkpoint shards:  67%|██████▋   | 8/12 [13:39<07:52, 118.05s/it]
+Loading checkpoint shards:  75%|███████▌  | 9/12 [15:11<05:29, 109.78s/it]
+Loading checkpoint shards:  83%|████████▎ | 10/12 [16:49<03:32, 106.13s/it]
+Loading checkpoint shards:  92%|█████████▏| 11/12 [19:21<02:00, 120.10s/it]
+Loading checkpoint shards: 100%|██████████| 12/12 [20:29<00:00, 104.44s/it]
+Loading checkpoint shards: 100%|██████████| 12/12 [20:29<00:00, 102.48s/it]
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Couldn't connect to the Hub: Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]
+Loading pipeline components...:  17%|█▋        | 1/6 [00:00<00:02,  1.97it/s]
+Loading pipeline components...:  33%|███▎      | 2/6 [00:11<00:26,  6.54s/it]
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s]
+Loading weights:   1%|          | 3/242 [00:00<00:29,  8.13it/s]
+Loading weights:   2%|▏         | 4/242 [00:00<00:50,  4.74it/s]
+Loading weights:   3%|▎         | 7/242 [00:01<00:34,  6.71it/s]
+Loading weights:   3%|▎         | 8/242 [00:01<00:35,  6.59it/s]
+Loading weights:   4%|▎         | 9/242 [00:01<00:42,  5.46it/s]
+Loading weights:  12%|█▏        | 28/242 [00:01<00:08, 24.67it/s]
+Loading weights:  13%|█▎        | 31/242 [00:02<00:09, 21.43it/s]
+Loading weights:  14%|█▎        | 33/242 [00:02<00:10, 20.44it/s]
+Loading weights:  14%|█▍        | 35/242 [00:02<00:11, 17.31it/s]
+Loading weights:  15%|█▌        | 37/242 [00:03<00:25,  7.90it/s]
+Loading weights:  16%|█▌        | 39/242 [00:03<00:25,  7.88it/s]
+Loading weights:  17%|█▋        | 41/242 [00:03<00:27,  7.44it/s]
+Loading weights:  17%|█▋        | 42/242 [00:04<00:39,  5.13it/s]
+Loading weights:  19%|█▉        | 47/242 [00:05<00:30,  6.30it/s]
+Loading weights:  21%|██        | 50/242 [00:05<00:28,  6.81it/s]
+Loading weights:  21%|██        | 51/242 [00:05<00:32,  5.82it/s]
+Loading weights:  22%|██▏       | 53/242 [00:06<00:32,  5.86it/s]
+Loading weights:  26%|██▌       | 63/242 [00:06<00:13, 13.05it/s]
+Loading weights:  27%|██▋       | 65/242 [00:07<00:32,  5.40it/s]
+Loading weights:  28%|██▊       | 68/242 [00:08<00:27,  6.41it/s]
+Loading weights:  31%|███       | 75/242 [00:08<00:21,  7.85it/s]
+Loading weights:  32%|███▏      | 77/242 [00:09<00:27,  5.97it/s]
+Loading pipeline components...:  50%|█████     | 3/6 [00:30<00:36, 12.11s/it]
+Loading weights:  33%|███▎      | 80/242 [00:09<00:21,  7.36it/s]
+
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s][A
+Loading weights:  34%|███▍      | 82/242 [00:09<00:22,  7.27it/s]
+
+Loading weights:  45%|████▌     | 110/242 [00:00<00:00, 288.68it/s][A
+Loading weights:  35%|███▍      | 84/242 [00:10<00:25,  6.11it/s]
+Loading weights:  35%|███▌      | 85/242 [00:10<00:28,  5.51it/s]
+Loading weights:  36%|███▌      | 86/242 [00:10<00:28,  5.47it/s]
+Loading weights:  36%|███▋      | 88/242 [00:11<00:21,  7.02it/s]
+Loading weights:  39%|███▉      | 94/242 [00:11<00:11, 12.94it/s]
+Loading weights:  40%|███▉      | 96/242 [00:11<00:17,  8.48it/s]
+Loading weights:  40%|████      | 98/242 [00:12<00:17,  8.07it/s]
+
+Loading weights:  57%|█████▋    | 139/242 [00:02<00:02, 50.60it/s] 
+Loading weights:  42%|████▏     | 101/242 [00:12<00:13, 10.26it/s][A
+Loading weights:  43%|████▎     | 103/242 [00:12<00:12, 11.20it/s]
+Loading weights:  43%|████▎     | 105/242 [00:12<00:17,  7.88it/s]
+
+Loading weights:  44%|████▍     | 107/242 [00:12<00:14,  9.31it/s]
+Loading weights:  63%|██████▎   | 152/242 [00:03<00:02, 37.79it/s]
+Loading weights:  45%|████▌     | 109/242 [00:13<00:13,  9.96it/s][A
+Loading weights:  50%|████▉     | 120/242 [00:13<00:04, 25.49it/s]
+Loading weights:  52%|█████▏    | 126/242 [00:13<00:04, 25.66it/s]
+Loading weights:  54%|█████▎    | 130/242 [00:13<00:04, 24.23it/s]
+
+Loading weights:  56%|█████▌    | 136/242 [00:13<00:04, 24.68it/s]
+Loading weights:  66%|██████▌   | 160/242 [00:04<00:02, 28.18it/s][A
+Loading weights:  59%|█████▊    | 142/242 [00:13<00:03, 27.16it/s]
+Loading weights:  60%|██████    | 146/242 [00:14<00:03, 24.24it/s]
+Loading weights:  63%|██████▎   | 153/242 [00:14<00:02, 32.01it/s]
+
+Loading weights:  69%|██████▊   | 166/242 [00:04<00:03, 23.03it/s]
+Loading weights:  65%|██████▍   | 157/242 [00:14<00:03, 27.88it/s][A
+Loading weights:  67%|██████▋   | 163/242 [00:14<00:03, 26.01it/s]
+Loading weights:  69%|██████▉   | 168/242 [00:14<00:02, 29.15it/s]
+
+Loading weights:  70%|███████   | 170/242 [00:05<00:03, 18.97it/s][A
+Loading weights:  71%|███████   | 172/242 [00:15<00:02, 28.68it/s]
+
+Loading weights:  71%|███████▏  | 173/242 [00:05<00:03, 18.23it/s]
+Loading weights:  75%|███████▌  | 182/242 [00:15<00:01, 30.99it/s][A
+Loading weights:  77%|███████▋  | 186/242 [00:15<00:02, 20.88it/s]
+
+Loading weights:  80%|███████▉  | 193/242 [00:15<00:02, 24.44it/s]
+Loading weights:  73%|███████▎  | 176/242 [00:06<00:05, 12.85it/s]
+Loading weights:  83%|████████▎ | 201/242 [00:16<00:01, 28.14it/s][A
+Loading weights:  85%|████████▍ | 205/242 [00:16<00:01, 28.93it/s]
+Loading weights:  86%|████████▋ | 209/242 [00:16<00:01, 26.75it/s]
+
+Loading weights:  90%|█████████ | 219/242 [00:16<00:00, 35.92it/s]
+Loading weights:  74%|███████▎  | 178/242 [00:06<00:06,  9.33it/s][A
+Loading weights: 100%|██████████| 242/242 [00:16<00:00, 14.54it/s]
+
+Loading weights: 100%|██████████| 242/242 [00:06<00:00, 35.44it/s]
+
+Loading pipeline components...:  67%|██████▋   | 4/6 [00:37<00:20, 10.12s/it]
+Loading pipeline components...:  83%|████████▎ | 5/6 [00:46<00:09,  9.89s/it]
+Loading pipeline components...: 100%|██████████| 6/6 [00:46<00:00,  7.76s/it]
+INFO 11-28 15:49:35 [runner_utils.py:30] Initializing runtime state...
+WARNING 11-28 15:49:35 [logger.py:126] Model parallel is not initialized, initializing...
+WARNING 11-28 15:49:38 [logger.py:126] Using SDPA_FLASH as attention backend.
+INFO 11-28 15:49:38 [runner_utils.py:30] Skipping FSDP wrapping for vae...
+INFO 11-28 15:49:40 [runner_utils.py:30] Sharding text_encoder with FSDP... (host cur/anon/file: ? GB, VRAM: 0.25GB)
+INFO 11-28 15:57:11 [runner_utils.py:30] Sharded text_encoder. (host cur/anon/file: ? GB, VRAM: 5.94GB)
+INFO 11-28 15:57:11 [runner_utils.py:30] Skipping FSDP wrapping for tokenizer...
+INFO 11-28 15:57:11 [runner_utils.py:30] Component tokenizer has no .to() method, skipping device move.
+INFO 11-28 15:57:11 [runner_utils.py:30] Sharding transformer with FSDP... (host cur/anon/file: ? GB, VRAM: 5.94GB)
+INFO 11-28 15:58:16 [runner_utils.py:30] Sharded transformer. (host cur/anon/file: ? GB, VRAM: 20.35GB)
+INFO 11-28 15:58:16 [runner_utils.py:30] Skipping FSDP wrapping for scheduler...
+INFO 11-28 15:58:16 [runner_utils.py:30] Component scheduler has no .to() method, skipping device move.
+INFO 11-28 15:58:16 [runner_utils.py:30] Sharding transformer_2 with FSDP... (host cur/anon/file: ? GB, VRAM: 20.35GB)
+INFO 11-28 15:58:47 [runner_utils.py:30] Sharded transformer_2. (host cur/anon/file: ? GB, VRAM: 34.77GB)
+INFO 11-28 15:58:47 [runner_utils.py:30] Torch.compile enabled. Warming up torch compiler ...
+
+  0%|          | 0/10 [00:00<?, ?it/s][rank0]:W1128 15:58:57.787000 1349958 site-packages/torch/_logging/_internal.py:1394] [0/0] Profiler record function <class 'torch.autograd.profiler.record_function'> will be ignored
+[rank1]:W1128 15:58:57.787000 1349959 site-packages/torch/_logging/_internal.py:1394] [0/0] Profiler record function <class 'torch.autograd.profiler.record_function'> will be ignored
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+
+ 10%|█         | 1/10 [00:52<07:50, 52.28s/it]
+ 20%|██        | 2/10 [00:58<03:19, 24.92s/it]
+ 30%|███       | 3/10 [01:04<01:54, 16.36s/it]
+ 40%|████      | 4/10 [01:09<01:13, 12.18s/it]
+ 50%|█████     | 5/10 [01:15<00:49,  9.86s/it]
+ 60%|██████    | 6/10 [01:21<00:33,  8.47s/it]
+ 70%|███████   | 7/10 [01:27<00:22,  7.60s/it]
+ 80%|████████  | 8/10 [01:33<00:14,  7.03s/it]
+ 90%|█████████ | 9/10 [01:38<00:06,  6.64s/it]
+100%|██████████| 10/10 [01:44<00:00,  6.37s/it]
+100%|██████████| 10/10 [01:44<00:00, 10.47s/it]
+[rank0]:[W1128 16:00:40.110848407 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1226833920 bytes (free: 1103691776, total: 50897289216).
+INFO 11-28 16:00:42 [runner_utils.py:30] Model initialization complete.
+INFO 11-28 16:00:43 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 16:00:43 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 16:00:43 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 16:00:43 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 16:00:43 [runner_utils.py:30] Running model...
+INFO 11-28 16:00:43 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+
+ 10%|█         | 1/10 [00:05<00:52,  5.80s/it]
+ 20%|██        | 2/10 [00:11<00:46,  5.80s/it]
+ 30%|███       | 3/10 [00:17<00:40,  5.80s/it]
+ 40%|████      | 4/10 [00:23<00:34,  5.80s/it]W1128 16:01:08.105000 1349882 site-packages/torch/distributed/elastic/agent/server/api.py:753] Received Signals.SIGTERM death signal, shutting down workers
+W1128 16:01:08.112000 1349882 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 1349958 closing signal SIGTERM
+W1128 16:01:08.113000 1349882 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 1349959 closing signal SIGTERM

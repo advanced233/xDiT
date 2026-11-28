@@ -1,0 +1,210 @@
+{
+  "baseline": "7d4c3dc051d3b1ef1e21c57cc53a2f4a54b6b40a",
+  "gpu_indices": [
+    6,
+    7
+  ],
+  "numa": 1,
+  "start": "2026-11-28T14:54:15.118141+08:00",
+  "jobs": {
+    "nccl-default": {
+      "start": "2026-11-28T14:54:15.680399+08:00",
+      "status": "COMPLETED",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "54603",
+        "${RUN}/nccl_bw.py"
+      ],
+      "port": 54603,
+      "environment": {
+        "NCCL_DEBUG": "INFO"
+      },
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T14:54:27.962953+08:00",
+      "elapsed_seconds": 12.02
+    },
+    "nccl-phb": {
+      "start": "2026-11-28T14:54:27.964062+08:00",
+      "status": "COMPLETED",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "39309",
+        "${RUN}/nccl_bw.py"
+      ],
+      "port": 39309,
+      "environment": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_P2P_LEVEL": "PHB"
+      },
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T14:54:39.357721+08:00",
+      "elapsed_seconds": 11.17
+    },
+    "nccl-no-p2p": {
+      "start": "2026-11-28T14:54:39.362192+08:00",
+      "status": "COMPLETED",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "51425",
+        "${RUN}/nccl_bw.py"
+      ],
+      "port": 51425,
+      "environment": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_P2P_DISABLE": "1"
+      },
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T14:54:51.316314+08:00",
+      "elapsed_seconds": 11.64
+    },
+    "raw-copy": {
+      "start": "2026-11-28T14:54:51.317616+08:00",
+      "status": "COMPLETED",
+      "command": [
+        "${ENV}/bin/python",
+        "${RUN}/copy_bw.py"
+      ],
+      "port": 58769,
+      "environment": {},
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T14:54:59.774750+08:00",
+      "elapsed_seconds": 8.21
+    },
+    "ulysses2_int8_compile": {
+      "start": "2026-11-28T14:54:59.778375+08:00",
+      "status": "COMPLETED",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "57061",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase1.yaml",
+        "--case",
+        "480p_33f_speed",
+        "--runner-arg",
+        "attention_backend=SDPA_FLASH",
+        "--output-dir",
+        "${RUN}/ulysses2_int8_compile",
+        "--runner-arg",
+        "ulysses_degree=2",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "use_torch_compile=true",
+        "--runner-arg",
+        "memory_efficient_replicated_load=true"
+      ],
+      "port": 57061,
+      "environment": {
+        "NCCL_P2P_LEVEL": "PHB"
+      },
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T15:16:03.175924+08:00",
+      "elapsed_seconds": 1263.11,
+      "foreign_processes": false
+    },
+    "fsdp2_ulysses2_bf16_compile": {
+      "start": "2026-11-28T15:16:03.177471+08:00",
+      "status": "FAILED",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "58659",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase1.yaml",
+        "--case",
+        "480p_33f_speed",
+        "--runner-arg",
+        "attention_backend=SDPA_FLASH",
+        "--output-dir",
+        "${RUN}/fsdp2_ulysses2_bf16_compile",
+        "--runner-arg",
+        "ulysses_degree=2",
+        "--runner-arg",
+        "fully_shard_degree=2",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 58659,
+      "environment": {
+        "NCCL_P2P_LEVEL": "PHB"
+      },
+      "reason": "超过运行时限 2700 秒",
+      "returncode": -9,
+      "resources_released_at": "2026-11-28T16:01:09.440902+08:00",
+      "elapsed_seconds": 2706.0
+    },
+    "fsdp2_ulysses2_int8_compile": {
+      "start": "2026-11-28T16:01:09.470380+08:00",
+      "status": "FAILED",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "36767",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase1.yaml",
+        "--case",
+        "480p_33f_speed",
+        "--runner-arg",
+        "attention_backend=SDPA_FLASH",
+        "--output-dir",
+        "${RUN}/fsdp2_ulysses2_int8_compile",
+        "--runner-arg",
+        "ulysses_degree=2",
+        "--runner-arg",
+        "fully_shard_degree=2",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 36767,
+      "environment": {
+        "NCCL_P2P_LEVEL": "PHB"
+      },
+      "returncode": 1,
+      "reason": "进程退出码 1，见完整日志",
+      "resources_released_at": "2026-11-28T16:02:01.226995+08:00",
+      "elapsed_seconds": 51.44
+    }
+  },
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "torchao": "0.18.0+cu126",
+    "diffusers": "0.41.0",
+    "transformers": "5.20.2"
+  },
+  "phb_enabled": true,
+  "phb_rule": "PHB 有 P2P 且无报错，两个 1024 MiB collective 均须快于默认",
+  "finish": "2026-11-28T16:02:01.228406+08:00"
+}

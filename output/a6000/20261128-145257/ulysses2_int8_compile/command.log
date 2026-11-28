@@ -1,0 +1,136 @@
+W1128 14:55:17.939000 1207285 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 14:55:17.939000 1207284 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 14:55:18.030000 1207284 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 14:55:18.030000 1207285 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+DEBUG 11-28 14:55:35 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+DEBUG 11-28 14:55:35 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-28 14:55:35 [args.py:1494] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 14:55:35 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+WARNING 11-28 14:55:35 [args.py:1494] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 14:55:35 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+INFO 11-28 14:55:36 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 14:55:36 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 14:55:36 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 14:55:36 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 14:55:36 [runner_utils.py:30] Initializing model: Wan2.2-T2V
+INFO 11-28 14:55:36 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 14:55:36 [runner_utils.py:30] Loading model pipeline...
+INFO 11-28 14:55:36 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 14:55:36 [runner_utils.py:30] Replicated rank0-broadcast load enabled by --memory_efficient_replicated_load (host peak 1x the model, not Nx).
+INFO 11-28 14:55:36 [runner_utils.py:30] transformer quantization: requested=int8, backend=torchao, storage=torchao_w8a8_dynamic_per_row_symmetric, materialization=blockwise, parameters=torchao_int8_tensor_subclass, auxiliary=backend_managed, trainability=inference_only, serialization=torchao_version_dependent
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+INFO 11-28 14:55:37 [runner_utils.py:30] transformer_2 quantization: requested=int8, backend=torchao, storage=torchao_w8a8_dynamic_per_row_symmetric, materialization=blockwise, parameters=torchao_int8_tensor_subclass, auxiliary=backend_managed, trainability=inference_only, serialization=torchao_version_dependent
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Couldn't connect to the Hub: Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]
+Loading pipeline components...:  33%|███▎      | 2/6 [00:02<00:05,  1.40s/it]
+Loading pipeline components...:  50%|█████     | 3/6 [00:05<00:06,  2.08s/it]
+
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s][A
+
+Loading weights:   7%|▋         | 16/242 [00:00<00:02, 108.48it/s][A
+
+Loading weights:  24%|██▍       | 59/242 [00:00<00:00, 253.72it/s][A
+
+Loading weights:  36%|███▌      | 87/242 [00:00<00:01, 117.80it/s][A
+
+Loading weights:  43%|████▎     | 105/242 [00:00<00:01, 120.82it/s][AINFO 11-28 14:55:46 [runner_utils.py:30] Initializing runtime state...
+
+
+Loading weights:  51%|█████     | 124/242 [00:00<00:00, 132.76it/s][A
+
+Loading weights:  58%|█████▊    | 141/242 [00:01<00:01, 98.36it/s] [A
+
+Loading weights:  64%|██████▎   | 154/242 [00:01<00:00, 102.44it/s][A
+
+Loading weights:  69%|██████▉   | 167/242 [00:01<00:00, 105.36it/s][A
+
+Loading weights:  74%|███████▍  | 180/242 [00:01<00:00, 109.69it/s][A
+
+Loading weights:  80%|███████▉  | 193/242 [00:01<00:00, 104.10it/s][A
+
+Loading weights:  85%|████████▍ | 205/242 [00:01<00:00, 90.90it/s] [A
+
+Loading weights:  92%|█████████▏| 222/242 [00:02<00:00, 82.99it/s][A
+Loading weights: 100%|██████████| 242/242 [00:02<00:00, 113.05it/s]
+
+Loading pipeline components...:  67%|██████▋   | 4/6 [00:08<00:04,  2.49s/it]
+Loading pipeline components...: 100%|██████████| 6/6 [00:09<00:00,  1.50s/it]
+WARNING 11-28 14:55:47 [logger.py:126] Model parallel is not initialized, initializing...
+WARNING 11-28 14:55:47 [logger.py:126] Using SDPA_FLASH as attention backend.
+INFO 11-28 14:55:47 [runner_utils.py:30] GEMM quantization: transformer.blocks -> INT8
+INFO 11-28 14:55:47 [runner_utils.py:30] GEMM quantization: transformer_2.blocks -> INT8
+INFO 11-28 14:56:17 [runner_utils.py:30]   self-fill transformer block 0: host cur/anon/file ? GB, VRAM 0.70GB
+INFO 11-28 14:58:21 [runner_utils.py:30]   self-fill transformer block 8: host cur/anon/file ? GB, VRAM 3.52GB
+INFO 11-28 14:59:20 [runner_utils.py:30]   self-fill transformer block 16: host cur/anon/file ? GB, VRAM 6.34GB
+INFO 11-28 15:00:32 [runner_utils.py:30]   self-fill transformer block 24: host cur/anon/file ? GB, VRAM 9.15GB
+INFO 11-28 15:01:31 [runner_utils.py:30]   self-fill transformer block 32: host cur/anon/file ? GB, VRAM 11.97GB
+INFO 11-28 15:02:40 [runner_utils.py:30] Broadcast-filled transformer from rank0 (replicated). host ? GB, VRAM 14.60GB
+INFO 11-28 15:03:52 [runner_utils.py:30] Broadcast-filled text_encoder from rank0 (replicated). host ? GB, VRAM 25.96GB
+INFO 11-28 15:04:22 [runner_utils.py:30]   self-fill transformer_2 block 0: host cur/anon/file ? GB, VRAM 26.67GB
+INFO 11-28 15:06:27 [runner_utils.py:30]   self-fill transformer_2 block 8: host cur/anon/file ? GB, VRAM 29.48GB
+INFO 11-28 15:06:59 [runner_utils.py:30]   self-fill transformer_2 block 16: host cur/anon/file ? GB, VRAM 32.30GB
+INFO 11-28 15:08:07 [runner_utils.py:30]   self-fill transformer_2 block 24: host cur/anon/file ? GB, VRAM 35.11GB
+INFO 11-28 15:09:10 [runner_utils.py:30]   self-fill transformer_2 block 32: host cur/anon/file ? GB, VRAM 37.93GB
+INFO 11-28 15:10:02 [runner_utils.py:30] Broadcast-filled transformer_2 from rank0 (replicated). host ? GB, VRAM 40.56GB
+INFO 11-28 15:10:02 [runner_utils.py:30] Torch.compile enabled. Warming up torch compiler ...
+
+  0%|          | 0/10 [00:00<?, ?it/s]${ENV}/lib/python3.10/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:707: UserWarning: Int8Tensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+${ENV}/lib/python3.10/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:707: UserWarning: Int8Tensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+
+ 10%|█         | 1/10 [03:36<32:25, 216.16s/it]
+ 20%|██        | 2/10 [03:40<12:12, 91.59s/it] 
+ 30%|███       | 3/10 [03:45<06:03, 51.94s/it]
+ 40%|████      | 4/10 [03:49<03:19, 33.17s/it]
+ 50%|█████     | 5/10 [03:54<01:53, 22.79s/it]
+ 60%|██████    | 6/10 [03:58<01:06, 16.53s/it]
+ 70%|███████   | 7/10 [04:02<00:37, 12.56s/it]
+ 80%|████████  | 8/10 [04:07<00:19,  9.96s/it]
+ 90%|█████████ | 9/10 [04:11<00:08,  8.22s/it]
+100%|██████████| 10/10 [04:16<00:00,  7.03s/it]
+100%|██████████| 10/10 [04:16<00:00, 25.60s/it]
+INFO 11-28 15:14:26 [runner_utils.py:30] Model initialization complete.
+INFO 11-28 15:14:27 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 15:14:27 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 15:14:27 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 15:14:27 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 15:14:27 [runner_utils.py:30] Running model...
+INFO 11-28 15:14:27 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:04<00:39,  4.39s/it]
+ 20%|██        | 2/10 [00:08<00:35,  4.39s/it]
+ 30%|███       | 3/10 [00:13<00:30,  4.39s/it]
+ 40%|████      | 4/10 [00:17<00:26,  4.39s/it]
+ 50%|█████     | 5/10 [00:21<00:21,  4.39s/it]
+ 60%|██████    | 6/10 [00:26<00:17,  4.39s/it]
+ 70%|███████   | 7/10 [00:30<00:13,  4.39s/it]
+ 80%|████████  | 8/10 [00:35<00:08,  4.39s/it]
+ 90%|█████████ | 9/10 [00:39<00:04,  4.40s/it]
+100%|██████████| 10/10 [00:43<00:00,  4.40s/it]
+100%|██████████| 10/10 [00:43<00:00,  4.39s/it]
+INFO 11-28 15:15:47 [runner_utils.py:30] Iteration 1 completed in 79.79s
+INFO 11-28 15:15:47 [runner_utils.py:30] Average time over 1 runs: 79.79s
+INFO 11-28 15:15:47 [runner_utils.py:30] Total time spent: 79.79s
+[bench] 480p_33f_speed p0 s42 r0: pipeline 79.79s, DiT 43.93s
+[bench] results in ${RUN}/ulysses2_int8_compile
+[bench] 480p_33f_speed p0 s42 r0: pipeline 79.98s, DiT 43.91s
+INFO 11-28 15:15:53 [runner_utils.py:30] Cleaned up resources.

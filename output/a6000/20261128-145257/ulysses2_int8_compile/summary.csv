@@ -1,0 +1,2 @@
+case,prompt_index,seed,repeats,clean_repeats,pipeline_s_median,dit_ms_median,dit_peak_gib_max,run_peak_gib_max,transformer_steps,transformer_total_ms_median,transformer_step_ms_median,transformer_2_steps,transformer_2_total_ms_median,transformer_2_step_ms_median
+480p_33f_speed,0,42,1,1,79.7857265625,43930.576904296875,39.30144739151001,42.32326316833496,7,30743.45263671875,4389.727294921875,3,13187.124267578125,4395.769775390625

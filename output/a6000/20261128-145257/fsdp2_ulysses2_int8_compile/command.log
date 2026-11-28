@@ -1,0 +1,102 @@
+W1128 16:01:18.856000 1521983 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 16:01:18.856000 1521984 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 16:01:18.933000 1521984 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 16:01:18.933000 1521983 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+DEBUG 11-28 16:01:44 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+DEBUG 11-28 16:01:44 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-28 16:01:45 [args.py:1494] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 16:01:45 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+WARNING 11-28 16:01:45 [args.py:1494] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 16:01:45 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+INFO 11-28 16:01:45 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 16:01:45 [config.py:207] Pipeline patch number not set, using default value 1
+INFO 11-28 16:01:45 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 16:01:45 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 16:01:45 [runner_utils.py:30] Initializing model: Wan2.2-T2V
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "${REPO}/benchmarks/wan22/bench.py", line 387, in <module>
+[rank0]:     main()
+[rank0]:   File "${REPO}/benchmarks/wan22/bench.py", line 300, in main
+[rank0]:     runner.initialize(
+[rank0]:   File "${REPO}/xfuser/runner.py", line 61, in initialize
+[rank0]:     self.model.initialize(input_args)
+[rank0]:   File "${REPO}/xfuser/model_executor/models/runner_models/base_model.py", line 472, in initialize
+[rank0]:     self.loader.preflight(world_size=get_world_group().world_size)
+[rank0]:   File "${REPO}/xfuser/model_executor/models/runner_models/loading/meta_load.py", line 406, in preflight
+[rank0]:     self.backends.preflight()
+[rank0]:   File "${REPO}/xfuser/model_executor/models/runner_models/loading/backend_selection.py", line 37, in preflight
+[rank0]:     _ = self.format
+[rank0]:   File "${ENV}/lib/python3.10/functools.py", line 981, in __get__
+[rank0]:     val = self.func(instance)
+[rank0]:   File "${REPO}/xfuser/model_executor/models/runner_models/loading/backend_selection.py", line 107, in format
+[rank0]:     validate_format_fsdp_placement(
+[rank0]:   File "${REPO}/xfuser/model_executor/models/runner_models/loading/format_backends.py", line 1210, in validate_format_fsdp_placement
+[rank0]:     raise _unsupported_error(contract)(
+[rank0]: xfuser.model_executor.models.runner_models.loading.contracts.UnsupportedLoadContract: TorchAO INT8 tensor subclass cannot be placed under FSDP2: INT8 tensor subclass is missing fsdp_pre_all_gather, fsdp_post_all_gather
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "${REPO}/benchmarks/wan22/bench.py", line 387, in <module>
+[rank1]:     main()
+[rank1]:   File "${REPO}/benchmarks/wan22/bench.py", line 300, in main
+[rank1]:     runner.initialize(
+[rank1]:   File "${REPO}/xfuser/runner.py", line 61, in initialize
+[rank1]:     self.model.initialize(input_args)
+[rank1]:   File "${REPO}/xfuser/model_executor/models/runner_models/base_model.py", line 472, in initialize
+[rank1]:     self.loader.preflight(world_size=get_world_group().world_size)
+[rank1]:   File "${REPO}/xfuser/model_executor/models/runner_models/loading/meta_load.py", line 406, in preflight
+[rank1]:     self.backends.preflight()
+[rank1]:   File "${REPO}/xfuser/model_executor/models/runner_models/loading/backend_selection.py", line 37, in preflight
+[rank1]:     _ = self.format
+[rank1]:   File "${ENV}/lib/python3.10/functools.py", line 981, in __get__
+[rank1]:     val = self.func(instance)
+[rank1]:   File "${REPO}/xfuser/model_executor/models/runner_models/loading/backend_selection.py", line 107, in format
+[rank1]:     validate_format_fsdp_placement(
+[rank1]:   File "${REPO}/xfuser/model_executor/models/runner_models/loading/format_backends.py", line 1210, in validate_format_fsdp_placement
+[rank1]:     raise _unsupported_error(contract)(
+[rank1]: xfuser.model_executor.models.runner_models.loading.contracts.UnsupportedLoadContract: TorchAO INT8 tensor subclass cannot be placed under FSDP2: INT8 tensor subclass is missing fsdp_pre_all_gather, fsdp_post_all_gather
+W1128 16:01:55.166000 1521889 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 1521984 closing signal SIGTERM
+E1128 16:01:55.231000 1521889 site-packages/torch/distributed/elastic/multiprocessing/api.py:1002] failed (exitcode: 1) local_rank: 0 (pid: 1521983) of binary: ${ENV}/bin/python
+Traceback (most recent call last):
+  File "${ENV}/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "${ENV}/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "${ENV}/lib/python3.10/site-packages/torch/distributed/run.py", line 1142, in <module>
+    main()
+  File "${ENV}/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 380, in wrapper
+    return f(*args, **kwargs)
+  File "${ENV}/lib/python3.10/site-packages/torch/distributed/run.py", line 1138, in main
+    run(args)
+  File "${ENV}/lib/python3.10/site-packages/torch/distributed/run.py", line 1129, in run
+    elastic_launch(
+  File "${ENV}/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 197, in __call__
+    return launch_agent(
+  File "${ENV}/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 386, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+benchmarks/wan22/bench.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-11-28_16:01:55
+  host      : ${HOST}
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 1521984) 
+  error_file: <N/A>
+  traceback : To enable traceback see: https:${LOCAL_PATH}
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-11-28_16:01:55
+  host      : ${HOST}
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 1521983) 
+  error_file: <N/A>
+  traceback : To enable traceback see: https:${LOCAL_PATH}
+============================================================

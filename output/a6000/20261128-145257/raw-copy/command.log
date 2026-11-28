@@ -1,0 +1,4 @@
+cuda:0 -> cuda:1: 22.7 GB/s
+cuda:1 -> cuda:0: 22.6 GB/s
+cpu -> cuda:0: 25.2 GB/s
+cuda:0 -> cpu: 26.3 GB/s

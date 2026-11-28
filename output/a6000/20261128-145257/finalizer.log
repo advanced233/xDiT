@@ -1,0 +1,23 @@
+
+EnvironmentNameNotFound: Could not find conda environment: 1204826
+You can list all discoverable environments with `conda info --envs`.
+
+
+Finalizer started at 2026-11-28T15:26:47+08:00
+Experiment driver exited; preparing publication
+From github.com:advanced233/xDiT
+ * branch            xdit-gemini -> FETCH_HEAD
+   7d4c3dc..dc3d412  xdit-gemini -> origin/xdit-gemini
+Updating 7d4c3dc..dc3d412
+Fast-forward
+ benchmarks/wan22/bench.py                          | 104 ++++--
+ benchmarks/wan22/configs/phase2.yaml               |  35 ++
+ .../pipelines/test_wan_cfg_parallel.py             | 401 +++++++++++++++++++++
+ tests/unit/core/utils/test_measurement.py          | 140 +++++++
+ .../unit/model_executor/runner_models/test_wan.py  |  45 +++
+ xfuser/model_executor/models/runner_models/wan.py  |   8 +-
+ xfuser/model_executor/pipelines/pipeline_wan.py    | 356 ++++++++++++++++++
+ 7 files changed, 1063 insertions(+), 26 deletions(-)
+ create mode 100644 benchmarks/wan22/configs/phase2.yaml
+ create mode 100644 tests/integration/cpu/model_executor/pipelines/test_wan_cfg_parallel.py
+ create mode 100644 xfuser/model_executor/pipelines/pipeline_wan.py

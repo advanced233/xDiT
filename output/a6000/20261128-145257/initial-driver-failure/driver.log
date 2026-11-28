@@ -1,0 +1,11 @@
+2026-11-28T14:52:59.817794+08:00 nccl-default START
+Traceback (most recent call last):
+  File "${RUN}/run.py", line 139, in <module>
+    main()
+  File "${RUN}/run.py", line 102, in main
+    job=run(name,R/'nccl_bw.py',extra={'NCCL_DEBUG':'INFO',**extra},sample_links=True,timeout=300)
+  File "${RUN}/run.py", line 90, in run
+    tracked.update(descendants(proc.pid));clean(tracked)
+  File "${RUN}/processes.py", line 3, in descendants
+    for d in pathlib.Path('${LOCAL_PATH}').iterdir():
+NameError: name 'pathlib' is not defined
