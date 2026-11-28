@@ -344,3 +344,156 @@ def test_bench_multi_rank_env_memory_and_summary_record_every_rank(wan22_bench):
     assert row["rank0_run_peak_gib_max"] == 37.5
     assert row["rank1_dit_peak_gib_max"] == 34.0
     assert row["rank1_run_peak_gib_max"] == 35.0
+
+
+def test_phase_m9_nsys_yaml_config_loads(wan22_bench):
+    bench, repo_root = wan22_bench
+    config = bench._load_config(repo_root / "benchmarks" / "wan22" / "configs" / "phase_m9_nsys.yaml", overrides=[])
+
+    assert config["runner_args"]["model"] == "Wan2.2-T2V"
+    assert config["runner_args"]["attention_backend"] == "SDPA_FLASH"
+    assert [case["name"] for case in config["cases"]] == [
+        "480p_33f_prof_baseline",
+        "480p_33f_prof_tp_m3",
+        "480p_33f_prof_tp_m4_c4",
+        "480p_33f_prof_tp_m4_c4_nomerge",
+    ]
+    assert all(case["num_inference_steps"] == 4 and case["save_videos"] == "none" for case in config["cases"])
+
+
+def test_analyze_nsys_multi_rank_overlap_and_classification(tmp_path):
+    import importlib.util
+    import json
+    import sqlite3
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[4]
+    script_path = repo_root / "benchmarks" / "wan22" / "analyze_nsys.py"
+    spec = importlib.util.spec_from_file_location("wan22_analyze_nsys_unit", script_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    # Classification priority: attention before cutlass/gemm, int8 before bf16 gemm, nccl first.
+    assert mod.classify_kernel("ncclDevKernel_AllReduce_Sum_bf16_RING_LL") == "comm_nccl"
+    assert mod.classify_kernel("cutlass_flash_fwd_kernel_bf16_hdim128") == "attention"
+    assert mod.classify_kernel("ampere_i16832gemm_128x128_ldg8_tn") == "gemm_int8"
+    assert mod.classify_kernel("nvjet_tst_256x128_64x4_2x1_v_bz_TNT") == "gemm_bf16"
+    assert mod.classify_kernel("triton_red_fused__to_copy_abs_clamp_div_max_round_0") == "quant_dequant"
+    assert mod.classify_kernel("triton_poi_fused_gelu_add_0") == "norm_rope_act_elem"
+
+    db_path = tmp_path / "trace.sqlite"
+    conn = sqlite3.connect(db_path)
+    conn.executescript(
+        """
+        CREATE TABLE StringIds (id INTEGER PRIMARY KEY, value TEXT);
+        CREATE TABLE NVTX_EVENTS (start INTEGER, end INTEGER, globalTid INTEGER, text TEXT, textId INTEGER);
+        CREATE TABLE CUPTI_ACTIVITY_KIND_RUNTIME (start INTEGER, end INTEGER, globalTid INTEGER, correlationId INTEGER);
+        CREATE TABLE CUPTI_ACTIVITY_KIND_KERNEL (
+            start INTEGER, end INTEGER, deviceId INTEGER, streamId INTEGER,
+            correlationId INTEGER, globalPid INTEGER, demangledName INTEGER, shortName INTEGER
+        );
+        """
+    )
+    strings = [
+        (1, "case:tp_m4_c4"),
+        (2, "transformer"),
+        (3, "ampere_i16832gemm_128x128_tn"),
+        (4, "flash_fwd_kernel_bf16"),
+        (5, "ncclDevKernel_AllReduce_Sum_bf16_RING_LL"),
+        (6, "triton_red_fused__to_copy_abs_clamp_div_max_round_0"),
+        (7, "triton_poi_fused_add_0"),
+        (8, "unrelated_vae_conv_gemm"),
+    ]
+    conn.executemany("INSERT INTO StringIds VALUES (?, ?)", strings)
+
+    # Two ranks (pid 100 on GPU 0, pid 200 on GPU 1) reuse identical correlationIds 1..4.
+    pid0 = 100 << 24
+    pid1 = 200 << 24
+    tid0 = pid0 | 1
+    tid1 = pid1 | 1
+    ms = 1_000_000
+
+    # NVTX on CPU: case wraps transformer (CPU launch 0..5ms, GPU execution 10..26ms).
+    conn.executemany(
+        "INSERT INTO NVTX_EVENTS VALUES (?, ?, ?, ?, ?)",
+        [
+            (0, 30 * ms, tid0, None, 1),
+            (1 * ms, 6 * ms, tid0, "transformer", None),
+            (0, 30 * ms, tid1, None, 1),
+            (1 * ms, 6 * ms, tid1, "transformer", None),
+        ],
+    )
+    # Runtime launches on each rank's main thread inside [1ms, 6ms].
+    conn.executemany(
+        "INSERT INTO CUPTI_ACTIVITY_KIND_RUNTIME VALUES (?, ?, ?, ?)",
+        [
+            (2 * ms, 2 * ms + 100, tid0, 1),
+            (3 * ms, 3 * ms + 100, tid0, 2),
+            (4 * ms, 4 * ms + 100, tid0, 3),
+            (5 * ms, 5 * ms + 100, tid0, 4),
+            (2 * ms, 2 * ms + 100, tid1, 1),
+            (3 * ms, 3 * ms + 100, tid1, 2),
+            (4 * ms, 4 * ms + 100, tid1, 3),
+            (5 * ms, 5 * ms + 100, tid1, 4),
+        ],
+    )
+    # GPU 0 (rank 0):
+    #   [10, 12] quant (2ms)
+    #   [12, 18] int8 gemm (6ms)
+    #   [16, 22] nccl allreduce launched from helper thread (no runtime corr match, overlaps [16,18]=2ms & [19,21]=2ms? -> total 4ms overlap!)
+    #   [19, 21] attention (2ms) -- gap [18, 19] covered by NCCL; gap [22, 24] idle (2ms)
+    #   [24, 26] elem (2ms)
+    #   [40, 50] unrelated kernel outside transformer -> must be excluded.
+    # Totals on GPU 0 inside [10, 26] (wall = 16ms):
+    #   compute union = [10,18] (8ms) U [19,21] (2ms) U [24,26] (2ms) = 12ms
+    #   comm union    = [16,22] (6ms)
+    #   busy union    = [10,22] (12ms) U [24,26] (2ms) = 14ms
+    #   idle          = 16 - 14 = 2ms
+    #   overlap       = 12 + 6 - 14 = 4ms (overlap_ratio = 4/6)
+    #   exposed comm  = 6 - 4 = 2ms
+    conn.executemany(
+        "INSERT INTO CUPTI_ACTIVITY_KIND_KERNEL VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            (10 * ms, 12 * ms, 0, 7, 1, pid0, 6, 6),
+            (12 * ms, 18 * ms, 0, 7, 2, pid0, 3, 3),
+            (16 * ms, 22 * ms, 0, 99, 999, pid0, 5, 5),  # helper-thread NCCL
+            (19 * ms, 21 * ms, 0, 7, 3, pid0, 4, 4),
+            (24 * ms, 26 * ms, 0, 7, 4, pid0, 7, 7),
+            (40 * ms, 50 * ms, 0, 7, 50, pid0, 8, 8),  # outside transformer
+            # GPU 1 (rank 1): different wall (10ms) to verify pid disambiguation doesn't leak GPU 0 <-> GPU 1.
+            (10 * ms, 14 * ms, 1, 7, 1, pid1, 3, 3),
+            (14 * ms, 16 * ms, 1, 7, 2, pid1, 4, 4),
+            (16 * ms, 18 * ms, 1, 7, 3, pid1, 6, 6),
+            (18 * ms, 20 * ms, 1, 7, 4, pid1, 7, 7),
+        ],
+    )
+    conn.commit()
+    conn.close()
+
+    json_out = tmp_path / "out.json"
+    md_out = tmp_path / "out.md"
+    mod.main([f"tp2_int8={db_path}", "--json-out", str(json_out), "--md-out", str(md_out)])
+
+    report = json.loads(json_out.read_text())["traces"][0]
+    assert report["source"] == "tp2_int8"
+    dev0 = report["cases"]["tp_m4_c4"]["components"]["transformer"]["devices"]["0"]["per_call_median"]
+    dev1 = report["cases"]["tp_m4_c4"]["components"]["transformer"]["devices"]["1"]["per_call_median"]
+
+    assert dev0["gpu_wall_ms"] == pytest.approx(16.0)
+    assert dev0["gpu_busy_ms"] == pytest.approx(14.0)
+    assert dev0["idle_gap_ms"] == pytest.approx(2.0)
+    assert dev0["compute_union_ms"] == pytest.approx(12.0)
+    assert dev0["comm_union_ms"] == pytest.approx(6.0)
+    assert dev0["overlap_ms"] == pytest.approx(4.0)
+    assert dev0["comm_exposed_ms"] == pytest.approx(2.0)
+    assert dev0["overlap_ratio"] == pytest.approx(4.0 / 6.0)
+    assert dev0["categories_union_ms"]["gemm_int8"] == pytest.approx(6.0)
+    assert dev0["categories_union_ms"]["attention"] == pytest.approx(2.0)
+    assert dev0["categories_union_ms"]["quant_dequant"] == pytest.approx(2.0)
+    assert dev0["categories_union_ms"]["norm_rope_act_elem"] == pytest.approx(2.0)
+    assert dev0["categories_union_ms"]["gemm_bf16"] == pytest.approx(0.0)
+
+    assert dev1["gpu_wall_ms"] == pytest.approx(10.0)
+    assert dev1["comm_union_ms"] == pytest.approx(0.0)
+    assert "tp_m4_c4" in md_out.read_text()
+    assert "ncclDevKernel_AllReduce_Sum_bf16_RING_LL" in md_out.read_text()

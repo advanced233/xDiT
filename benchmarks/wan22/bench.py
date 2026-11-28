@@ -409,10 +409,16 @@ def main():
                     timer.reset()
                     torch.cuda.reset_peak_memory_stats()
                     if cli.nsys_capture:
+                        if torch.distributed.is_available() and torch.distributed.is_initialized():
+                            torch.distributed.barrier()
                         torch.cuda.profiler.start()
+                        torch.cuda.nvtx.range_push(f"case:{name}")
                     output, timings = runner.run(input_args)
                     torch.cuda.synchronize()
                     if cli.nsys_capture:
+                        torch.cuda.nvtx.range_pop()
+                        if torch.distributed.is_available() and torch.distributed.is_initialized():
+                            torch.distributed.barrier()
                         torch.cuda.profiler.stop()
                     dit = timer.summary()
                     # The timer restarts the peak counter at the first DiT call, so the counter now

@@ -1,0 +1,80 @@
+# Phase M9 (nsys profiling on 2xA6000): short 4-step runs with NVTX ranges.
+# With flow_shift=12 and boundary_ratio=0.875, 4 inference steps execute:
+#   - 3 high-noise steps (transformer: 6 forward calls under TP, 3 under CFG2)
+#   - 1 low-noise step   (transformer_2: 2 forward calls under TP, 1 under CFG2)
+# That warms up and profiles BOTH experts in ~20-26 s per case while keeping .nsys-rep compact.
+#
+# Examples (with NCCL_P2P_LEVEL=PHB on same-NUMA x16 GPUs, --sample=none --cpuctxsw=none):
+#   1. TP2 BF16 (M3 vs M4 c=4 in a single load):
+#      nsys profile -t cuda,nvtx --sample=none --cpuctxsw=none \
+#          --capture-range=cudaProfilerApi --capture-range-end=repeat \
+#          -o $R/nsys_tp2_bf16/trace --force-overwrite=true \
+#          torchrun --nproc_per_node=2 --master_port $PORT benchmarks/wan22/bench.py \
+#          --config benchmarks/wan22/configs/phase_m9_nsys.yaml \
+#          --case 480p_33f_prof_tp_m3 --case 480p_33f_prof_tp_m4_c4 \
+#          --nsys-capture --output-dir $R/nsys_tp2_bf16/bench \
+#          --runner-arg tensor_parallel_degree=2 --runner-arg use_torch_compile=true
+#
+#   2. TP2 + INT8 (M3 vs M4 c=4 vs M4 c=4 without QK-merge in a single load):
+#      nsys profile -t cuda,nvtx --sample=none --cpuctxsw=none \
+#          --capture-range=cudaProfilerApi --capture-range-end=repeat \
+#          -o $R/nsys_tp2_int8/trace --force-overwrite=true \
+#          torchrun --nproc_per_node=2 --master_port $PORT benchmarks/wan22/bench.py \
+#          --config benchmarks/wan22/configs/phase_m9_nsys.yaml \
+#          --case 480p_33f_prof_tp_m3 --case 480p_33f_prof_tp_m4_c4 --case 480p_33f_prof_tp_m4_c4_nomerge \
+#          --nsys-capture --output-dir $R/nsys_tp2_int8/bench \
+#          --runner-arg tensor_parallel_degree=2 --runner-arg gemm_quantization=int8 \
+#          --runner-arg use_torch_compile=true
+#
+#   3. INT8 + CFG2 baseline (zero per-block comm inside DiT, reveals pure compute + quant breakdown):
+#      nsys profile -t cuda,nvtx --sample=none --cpuctxsw=none \
+#          --capture-range=cudaProfilerApi --capture-range-end=stop \
+#          -o $R/nsys_int8_cfg2/trace --force-overwrite=true \
+#          torchrun --nproc_per_node=2 --master_port $PORT benchmarks/wan22/bench.py \
+#          --config benchmarks/wan22/configs/phase_m9_nsys.yaml \
+#          --case 480p_33f_prof_baseline \
+#          --nsys-capture --output-dir $R/nsys_int8_cfg2/bench \
+#          --runner-arg use_cfg_parallel=true --runner-arg gemm_quantization=int8 \
+#          --runner-arg memory_efficient_replicated_load=true --runner-arg use_torch_compile=true
+runner_args:
+  model: Wan2.2-T2V
+  attention_backend: SDPA_FLASH
+  guidance_scale: 4.0
+  guidance_scale_2: 3.0
+  flow_shift: 12
+prompts:
+  - A cute happy Corgi playing in park, sunset, featuring a steady and smooth perspective
+seeds: [42]
+repeats: 1
+warmup: 0
+cases:
+  - name: 480p_33f_prof_baseline
+    height: 480
+    width: 832
+    num_frames: 33
+    num_inference_steps: 4
+    save_videos: none
+  - name: 480p_33f_prof_tp_m3
+    height: 480
+    width: 832
+    num_frames: 33
+    num_inference_steps: 4
+    save_videos: none
+    tp_merge_qk_norm_allreduce: false
+    tp_row_overlap_chunks: 1
+  - name: 480p_33f_prof_tp_m4_c4
+    height: 480
+    width: 832
+    num_frames: 33
+    num_inference_steps: 4
+    save_videos: none
+    tp_merge_qk_norm_allreduce: true
+    tp_row_overlap_chunks: 4
+  - name: 480p_33f_prof_tp_m4_c4_nomerge
+    height: 480
+    width: 832
+    num_frames: 33
+    num_inference_steps: 4
+    save_videos: none
+    tp_merge_qk_norm_allreduce: false
+    tp_row_overlap_chunks: 4

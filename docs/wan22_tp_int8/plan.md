@@ -261,11 +261,10 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 - `tests/integration/accelerator/`：BF16 版本，标记 `nvidia`、`multi_gpu`。
 - 不单独做完整模型的冒烟：M8 表里 TP2 那一行就是第一次完整运行，命令和结果记在那里。
 
-> **状态（M3）：代码与 CPU Gloo 测试已实现（分支 `xdit-gemini`），待 2×A6000 实测。**
-> - 新增 `xfuser/model_executor/models/transformers/wan_tp.py`：`TPRMSNorm`（fp32 本地平方和 AllReduce，与 `nn.RMSNorm` 在 BF16 下位级一致）、`TPRowParallelLinear`（包裹标准 `nn.Linear`，rank 0 保留原 bias、其他 rank 保留同形全零 bias 以保证 `torch.compile` 下所有 rank 的 SPMD 计算图完全一致，同时仅累加一次 bias），以及 Column/Row 分片和 `head_perm` / `heads` 更新。
-> - `xfuser/model_executor/models/transformers/transformer_wan.py`：TP 下自动绕开 FlyDSL 本地融合路径，改走跨 rank 归约路径。
-> - **分片时机与防加载 OOM / Swap**：`xFuserWan21T2VModel` 与 `xFuserWan22T2VModel` 声明 `tensor_parallel_degree=True`；`tensor_parallel_degree > 1` 时在 meta 上建图，由 `ModelLoader.fill_transformer_tp` 在 `place_pipeline_components` 中（`pipe.to(cuda)` 之前）逐 block 从 rank 0 读盘广播 → 原地 TP 分片 → 按需原地 INT8 量化，`text_encoder` 同步走 rank 0 广播加载。瞬时显存仅多 1 个未切分 block（~0.7 GB），主机内存仅 1× 读盘，避免 48 GB 显存 OOM 和宿主机 Swap 颠簸。
-> - 测试：`tests/unit/model_executor/models/transformers/test_wan_tp.py`、`tests/integration/cpu/model_executor/models/test_wan_tensor_parallel.py`（Gloo 2 进程 fp32 `< 1e-5` 覆盖单/双专家、`torch.compile` 与 safetensors blockwise 流式加载）、`tests/integration/accelerator/model_executor/test_wan_tensor_parallel_gpu.py`（2 卡 BF16 + INT8，待 A6000 运行）。
+> **状态（M3）：已完成并在 2×A6000 实测验收（commit `075bf67`/`4e67001`，结果 `output/a6000/20261128-205643/`）。**
+> - 新增 `xfuser/model_executor/models/transformers/wan_tp.py`：`TPRMSNorm`、`TPRowParallelLinear`（rank 0 保留原 bias、其他 rank 保留同形全零 bias 以保证 `torch.compile` SPMD 一致性）、Column/Row 分片与 `head_perm`/`heads` 更新；`transformer_wan.py` 在 TP 下绕开 FlyDSL 本地融合路径。
+> - **块级流式 meta-TP 加载 + 块级编译**：`ModelLoader.fill_transformer_tp` 在 `place_pipeline_components` 中逐 block 读盘广播 → 原地 TP 切分 → 按需原地 INT8 量化；`xFuserWan21T2VModel._prefer_blockwise_compile` 对 TP 启用块级编译。2×A6000 BF16 加载仅 10.4 min（编译开销 ~8 s），双专家切分后常驻 38.08 GiB / 峰值 42.39 GiB（零 OOM、零 Swap 颠簸）。
+> - **数值对齐**：Gloo 2 进程 fp32 `< 1e-5`（`test_wan_tensor_parallel.py`）；2×A6000 BF16 实测 `m3_rel_l2 = 0.00364`（`< 1e-2`），`torch.compile` 下 `0.00482`（`pytest_tp_metrics.json`）。
 
 ### M4 TP 通信优化
 
@@ -277,9 +276,12 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
   - 输出与 M3 一致：合并归约应逐元素一致；分块重叠后误差在 BF16 舍入范围内。
 - 测试：在 M3 的 Gloo 测试上增加优化开关，断言开关前后输出一致。
 
-> **状态（M4）：代码与 Gloo 一致性测试已实现，待 2×A6000 消融实测。**
-> - 新增 `--tp_merge_qk_norm_allreduce`（`tp_qk_rms_norm` 沿序列维拼接 Q/K 平方和做单次 AllReduce，每 block 7→5 次）与 `--tp_row_overlap_chunks`（`TPRowParallelLinear` 基于 `torch.distributed._functional_collectives.all_reduce` 做分块异步 AllReduce，兼容 eager 与 `torch.compile(fullgraph=True)`）。
-> - `benchmarks/wan22/bench.py` 与 `benchmarks/wan22/configs/phase3_tp.yaml` 支持单次加载模型后在进程内直接切换 M3 / M4a / M4(c=2) / M4(c=4) 消融，避免慢盘重复加载。
+> **状态（M4）：已完成并在 2×A6000 实测消融（`output/a6000/20261128-205643/`）。**
+> - 新增 `--tp_merge_qk_norm_allreduce` 与 `--tp_row_overlap_chunks`；`bench.py` + `phase3_tp.yaml` 单次加载连续消融（切换开关自动触发一次不计时 compile warmup）。
+> - **实测结论（480p / 33 帧 / `torch.compile`）**：
+>   - 2 卡精度门禁：`m4_qk_vs_m3_rel_l2 = 0.0`（位级无损），`m4_c2_rel_l2 = 0.00364`。
+>   - **M4a 合并 QK 统计量**：BF16 下省 **10.5 ms/步（−0.2%）**，吻合 160 次 56 KB 小 AllReduce 的延迟上限（~5–10 ms）；INT8 下反慢 56 ms（+1.0%），因拼接统计量使 `norm_q` 等待 `to_k` 完成并打断了 Inductor 对 `to_q` INT8 反量化的局部调度。
+>   - **M4 分块重叠（`c=2 → c=4`）**：BF16 从 `6603 → 6488 → 6442 ms/步`（**−161 ms / −2.4%**，反超 `FSDP2+Ulysses2` 6546 ms）；INT8 从 `5741 → 5611 → 5503 ms/步`（**−238 ms / −4.1%** vs M3，**−293 ms / −5.1%** vs M4a），因分块将 INT8 动态量化 + GEMM + 反量化一并隐藏在上一块的 NCCL AllReduce 背后。
 
 ### M5 INT8 × TP
 
@@ -293,8 +295,10 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
   - 速度取 M8 表里 TP2 + INT8 那一行，与 TP2 BF16 之比对照第 3.5 节的约 1.28×；nsys 留到 M9 统一做一次。
 - 测试：在 Gloo 测试中加入 INT8 路径。如果 CPU 上 torchao int8 不可用，就放进 accelerator 测试。
 
-> **状态（M5）：代码与 2 卡 GPU 测试已就绪，待 2×A6000 实测。**
-> - 由于 `fill_transformer_tp` 逐 block 先 TP 分片再调用 `quantize_fn`（且 `TPRowParallelLinear` 内部保持标准 `nn.Linear` 子模块），`--tensor_parallel_degree 2 --gemm_quantization int8 --use_torch_compile` 自动实现"先分片再 INT8 量化"，并由 `tests/integration/accelerator/model_executor/test_wan_tensor_parallel_gpu.py` 验证。
+> **状态（M5）：已完成并在 2×A6000 实测验收（`output/a6000/20261128-205643/`）。**
+> - 2 卡 GPU 门禁确认列并行与 `TPRowParallelLinear.linear` 均被 TorchAO 量化，INT8 compile vs 单卡 BF16 相对 L2 误差 **`0.00564`**。
+> - **显存收益显著**：双专家 TP+INT8 后仅占 15.14 GB，含 T5 常驻仅 **24.94 GiB**（DiT 峰值 **25.97 GiB** / 推理峰值 **29.23 GiB**），比 `INT8+CFG2` 低 13.1 GiB，比 `FSDP2+CFG2` 低 3.15 GiB，且是 2 卡唯一同时支持权重切分与 INT8 的方案。
+> - **速度与 Amdahl 对照**：`TP2+INT8 (M4 c=4)` 单步 **5503 / 5507 ms**（10 步 58.27 s），相对 `TP2 BF16 (M4 c=4)` 6442 ms 加速 **1.17×**（低于单卡 INT8 ~1.35×，直接印证了不可被 INT8 压缩的 TP AllReduce 通信占比升高）。
 
 ### M6 融合 INT8 kernel（Triton）
 
@@ -310,6 +314,9 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
   - microbench 中 GEMM 层面的加速 ≥ 1.7×。
   - 端到端加速相对 M2 的 torchao 路径有提升。
 - 测试：kernel 正确性测试放在 `tests/unit/`（标记 `accelerator`）或 `tests/integration/accelerator/`；microbench 只作为基准，不当作测试。
+
+> **状态（M6）：按计划可选项策略暂缓/跳过。**
+> - 原因：底层 Triton 低比特融合算子开发能力已由配套 SGLang 项目（`kv-int8-int4-gemini`，手写 Triton 融合 INT8 / INT4+RHT decode & extend attention kernel 及 tile 调优/Roofline 消融）充分覆盖；本项目在 480p/33 帧下 M6 端到端收益上限约 5–7%，保留 `torchao + torch.compile` 基线并将精力集中于 M8/M9 多卡分布式并行、通信重叠与 Amdahl 性能分析，使两个项目在简历上形成“LLM 底层算子/访存优化 + DiT 分布式并行/通信系统优化”的互补分工。
 
 ### M7 SageAttention 接入与消融
 
@@ -335,19 +342,21 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 - 报告中写明硬件拓扑（NVLink 或 PCIe，P2P 是否可用）。
 - 预期结论要如实写，即使 TP2 不是最快的配置。TP 的适用场景包括：去掉 CFG 的蒸馏模型（例如 `Wan2.2-Distilled-I2V` 声明了 `use_cfg_parallel=False`，见 `runner_models/wan.py:458`），以及 4 卡以上需要和 CFG / SP 组合的情况。
 
-> **阶段 2 已测基线（2×A6000 GPU 6/7，NUMA 1，Gen4 x16 + `NCCL_P2P_LEVEL=PHB`，`SDPA_FLASH`，480p / 33 帧 / 10 步，`output/a6000/20261128-145257/` & `20261128-161653/`）**：
+> **M8 完整实测对比表（2×A6000 GPU 6/7，NUMA 1，Gen4 x16 + `NCCL_P2P_LEVEL=PHB`，`SDPA_FLASH`，480p / 33 帧 / 10 步，`output/a6000/20261128-145257/`、`20261128-161653/` & `20261128-205643/`）**：
 >
 > | 配置 | 卡数 | 高 / 低噪声单步 (ms) | 10 步 pipeline (s) | 每卡常驻 / 峰值显存 (GiB) | 备注 |
 > |---|---:|---:|---:|---:|---|
 > | 单卡 BF16 offload（eager） | 1 | 10496 / 10496 | 271.02 | 0 / 28.28 | 两次专家搬入/切换耗时 34.8 s + 37.8 s = 72.6 s |
 > | 单卡 INT8 + compile | 1 | 7295 / 7306 | 78.67 | 38.03 / 42.33 | 48 GB 单卡双专家常驻 |
 > | FSDP2 + Ulysses2（BF16, compile） | 2 | 6546 / 6574 | 70.29 | 27.74 / 32.38 | `--memory_efficient_sharding` 将加载从 42.5 min 降至 12.4 min |
+> | TP2 BF16 M3（compile） | 2 | 6603 / 6618 | 69.28 | 38.08 / 42.39 | 块级流式 meta-TP 加载（10.4 min） |
+> | TP2 BF16 M4 c=4（compile） | 2 | **6442 / 6440** | **67.60** | 38.08 / 42.39 | −161 ms/步（−2.4%），反超 FSDP2+Ulysses2 |
+> | TP2 + INT8 M3（compile） | 2 | 5741 / 5749 | 60.63 | **24.94 / 29.23** | 全场最低显存，2 卡唯一权重切分+INT8 方案 |
+> | TP2 + INT8 M4 c=4（compile） | 2 | **5503 / 5507** | **58.27** | **24.94 / 29.23** | −238 ms/步（−4.1%），相对 TP2 BF16 1.17× |
 > | FSDP2 + CFG2（BF16, compile） | 2 | 4844 / 4856 | 52.35 | 27.74 / 32.38 | BF16 最快，每卡峰值仅 32.4 GiB |
 > | Ulysses2 + INT8（compile） | 2 | 4390 / 4396 | 79.79 | 38.03 / 42.32 | 相对单卡 INT8 1.66×，慢于 CFG2 的 0.73 s 吻合 11.6 GB / 17.0 GB/s |
-> | INT8 + CFG2（compile） | 2 | 3659 / 3679 | 39.76 | 38.03 / 42.31 | 相对单卡 INT8 1.99× 线性加速，端到端 1.98× |
+> | INT8 + CFG2（compile） | 2 | **3659 / 3679** | **39.76** | 38.03 / 42.31 | **全场最快**，相对单卡 INT8 1.99× 线性加速 |
 > | FSDP2 + Ulysses2 + INT8 | 2 | — | — | — | 不可用：torchao `Int8Tensor` 缺少 FSDP2 all-gather hook |
-> | TP2（BF16，M3/M4） | 2 | 待测 | 待测 | 待测 | 阶段 3 |
-> | TP2 + INT8（M5） | 2 | 待测 | 待测 | 待测 | 阶段 4（唯一能同时切分权重+INT8 的 2 卡方案） |
 
 ### M9 性能分析
 
@@ -355,6 +364,10 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 - 用实测的时间占比（而不是 FLOPs 占比）代入 Amdahl 模型，得出预测加速比，与实测值对照。
 - 解释 TP × INT8 加速比低于两者乘积的原因：INT8 只缩短计算，TP 通信不变；序列越短，计算越以 Linear 为主，通信占比越高。
 - 汇总高噪声、低噪声专家的量化敏感度：分别对比偏离度（LPIPS）和画质（VBench）。
+
+> **状态（M9）：采集配置与 nsys SQLite 拆解脚本已就绪，待 2×A6000 采集分析。**
+> - `benchmarks/wan22/bench.py` 在 `--nsys-capture` 下增加多 rank barrier 对齐与 `case:<name>` 外层 NVTX 标记。
+> - 新增 `benchmarks/wan22/configs/phase_m9_nsys.yaml`（4 步快速采集配置，同时覆盖高/低噪声双专家）及 `benchmarks/wan22/analyze_nsys.py`（基于 `CUPTI_ACTIVITY_KIND_RUNTIME` `correlationId` + `globalPid` 精确关联 NVTX 与 GPU kernel，按区间并集计算真实 `compute_union_ms`、`comm_union_ms`、`overlap_ms`、`comm_exposed_ms`、`idle_gap_ms` 及各类算子占比与 Top-30 kernel 审计表）。
 
 ### M10（可选，4×A6000）混合并行
 
