@@ -38,7 +38,7 @@
 
 ## 异常与退路
 
-- pytest_tp_gpu：进程退出码 1，见完整日志
+- pytest_tp_gpu：1 failed。两个 worker 均在导入时退出，`xfuser.core.distributed` 未导出测试引用的 `destroy_distributed_environment`。因此未取得 BF16 数值误差或 INT8 量化与有限值结果。完整 traceback 见 pytest_tp_gpu.log。
 - TP 正确性门禁未通过，A14B 未加载
 
 完整命令日志、PCIe 采样与产生的原始指标均随报告保存。
