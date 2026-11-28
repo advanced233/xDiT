@@ -1,0 +1,121 @@
+{
+  "baseline": "4e67001767726ac8c4f3b6822b984e6953dd52f4",
+  "start": "2026-11-28T20:56:44.334242+08:00",
+  "jobs": {
+    "pytest_tp_gpu": {
+      "queued_at": "2026-11-28T20:56:44.936001+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "numa": 1,
+      "start": "2026-11-28T20:56:45.325774+08:00",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "pytest",
+        "tests/integration/accelerator/model_executor/test_wan_tensor_parallel_gpu.py",
+        "-v",
+        "-o",
+        "cache_dir=${WORKFLOW}/pytest-cache",
+        "--basetemp",
+        "${WORKFLOW}/pytest-tmp"
+      ],
+      "port": 29786,
+      "nccl_p2p_level": "PHB",
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T20:57:26.717536+08:00",
+      "elapsed_seconds": 41.39
+    },
+    "tp2_bf16_compile": {
+      "queued_at": "2026-11-28T20:57:28.296073+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "numa": 1,
+      "start": "2026-11-28T20:57:28.579373+08:00",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "30131",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase3_tp.yaml",
+        "--output-dir",
+        "${RUN}/tp2_bf16_compile",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 30131,
+      "nccl_p2p_level": "PHB",
+      "case_observed_seconds": {
+        "480p_33f_tp_m3": 775.2,
+        "480p_33f_tp_m4_qk": 914.9,
+        "480p_33f_tp_m4_c2": 1054.8,
+        "480p_33f_tp_m4_c4": 1194.4
+      },
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T21:17:29.291125+08:00",
+      "load_or_init_until_compile_seconds": 624.4,
+      "load_and_warmup_until_inference_seconds": 701.4,
+      "elapsed_seconds": 1200.73,
+      "foreign_processes": false
+    },
+    "tp2_int8_compile": {
+      "queued_at": "2026-11-28T21:17:29.309670+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "numa": 1,
+      "start": "2026-11-28T21:17:29.544136+08:00",
+      "command": [
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "29844",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase3_tp.yaml",
+        "--output-dir",
+        "${RUN}/tp2_int8_compile",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 29844,
+      "nccl_p2p_level": "PHB",
+      "case_observed_seconds": {
+        "480p_33f_tp_m3": 869.7,
+        "480p_33f_tp_m4_qk": 998.2,
+        "480p_33f_tp_m4_c2": 1121.4,
+        "480p_33f_tp_m4_c4": 1249.8
+      },
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T21:38:25.514026+08:00",
+      "load_or_init_until_compile_seconds": 731.5,
+      "load_and_warmup_until_inference_seconds": 802.5,
+      "elapsed_seconds": 1255.97,
+      "foreign_processes": false
+    }
+  },
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "torchao": "0.18.0+cu126",
+    "diffusers": "0.41.0",
+    "transformers": "5.20.2"
+  },
+  "finish": "2026-11-28T21:38:25.517135+08:00"
+}

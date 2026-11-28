@@ -1,0 +1,32 @@
+{
+  "0": {
+    "m3_rel_l2": 0.0036394153721630573,
+    "m4_qk_rel_l2": 0.0036394153721630573,
+    "m4_qk_vs_m3_rel_l2": 0.0,
+    "m4_c2_rel_l2": 0.0036394153721630573,
+    "bf16_compile_rel_l2": 0.004819951951503754,
+    "int8": {
+      "row_quantized": true,
+      "col_quantized": true,
+      "eager_finite": true,
+      "compile_finite": true,
+      "compile_vs_bf16_rel_l2": 0.005637446418404579,
+      "compile_vs_eager_rel_l2": 0.00572609156370163
+    }
+  },
+  "1": {
+    "m3_rel_l2": 0.0036394153721630573,
+    "m4_qk_rel_l2": 0.0036394153721630573,
+    "m4_qk_vs_m3_rel_l2": 0.0,
+    "m4_c2_rel_l2": 0.0036394153721630573,
+    "bf16_compile_rel_l2": 0.004819951951503754,
+    "int8": {
+      "row_quantized": true,
+      "col_quantized": true,
+      "eager_finite": true,
+      "compile_finite": true,
+      "compile_vs_bf16_rel_l2": 0.005637446418404579,
+      "compile_vs_eager_rel_l2": 0.00572609156370163
+    }
+  }
+}

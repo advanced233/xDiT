@@ -1,0 +1,228 @@
+W1128 20:57:34.404000 2442941 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 20:57:34.435000 2442941 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 20:57:34.443000 2442942 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 20:57:34.477000 2442942 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+DEBUG 11-28 20:57:36 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+DEBUG 11-28 20:57:36 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-28 20:57:36 [args.py:1520] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 20:57:36 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+WARNING 11-28 20:57:36 [args.py:1520] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 20:57:36 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+INFO 11-28 20:57:37 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 20:57:37 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 20:57:37 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 20:57:37 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 20:57:37 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 20:57:37 [runner_utils.py:30] Initializing model: Wan2.2-T2V
+INFO 11-28 20:57:37 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 20:57:37 [runner_utils.py:30] Loading model pipeline...
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Couldn't connect to the Hub: Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]
+Loading pipeline components...:  50%|█████     | 3/6 [00:00<00:00, 13.85it/s]INFO 11-28 20:57:39 [runner_utils.py:30] Initializing runtime state...
+
+
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s][A
+Loading weights: 100%|██████████| 242/242 [00:00<00:00, 5469.16it/s]
+
+Loading pipeline components...:  83%|████████▎ | 5/6 [00:02<00:00,  1.79it/s]
+Loading pipeline components...: 100%|██████████| 6/6 [00:02<00:00,  2.54it/s]
+WARNING 11-28 20:57:40 [logger.py:126] Model parallel is not initialized, initializing...
+WARNING 11-28 20:57:40 [logger.py:126] Using SDPA_FLASH as attention backend.
+INFO 11-28 20:58:08 [runner_utils.py:30]   self-fill transformer block 0: host cur/anon/file ? GB, VRAM 0.70GB
+INFO 11-28 20:59:57 [runner_utils.py:30]   self-fill transformer block 8: host cur/anon/file ? GB, VRAM 3.53GB
+INFO 11-28 21:00:26 [runner_utils.py:30]   self-fill transformer block 16: host cur/anon/file ? GB, VRAM 6.36GB
+INFO 11-28 21:01:58 [runner_utils.py:30]   self-fill transformer block 24: host cur/anon/file ? GB, VRAM 9.18GB
+INFO 11-28 21:03:13 [runner_utils.py:30]   self-fill transformer block 32: host cur/anon/file ? GB, VRAM 12.01GB
+INFO 11-28 21:04:01 [runner_utils.py:30] TP-sharded and filled transformer (tp=2). host ? GB, VRAM 14.65GB
+INFO 11-28 21:04:36 [runner_utils.py:30]   self-fill transformer_2 block 0: host cur/anon/file ? GB, VRAM 15.35GB
+INFO 11-28 21:06:05 [runner_utils.py:30]   self-fill transformer_2 block 8: host cur/anon/file ? GB, VRAM 18.17GB
+INFO 11-28 21:06:32 [runner_utils.py:30]   self-fill transformer_2 block 16: host cur/anon/file ? GB, VRAM 20.99GB
+INFO 11-28 21:07:03 [runner_utils.py:30]   self-fill transformer_2 block 24: host cur/anon/file ? GB, VRAM 23.81GB
+INFO 11-28 21:07:12 [runner_utils.py:30]   self-fill transformer_2 block 32: host cur/anon/file ? GB, VRAM 26.63GB
+INFO 11-28 21:07:50 [runner_utils.py:30] TP-sharded and filled transformer_2 (tp=2). host ? GB, VRAM 29.27GB
+INFO 11-28 21:07:53 [runner_utils.py:30] Broadcast-filled text_encoder for TP (tp=2). host ? GB, VRAM 40.64GB
+INFO 11-28 21:07:53 [runner_utils.py:30] Torch.compile enabled. Warming up torch compiler ...
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:12<01:56, 12.93s/it]
+ 20%|██        | 2/10 [00:19<01:13,  9.17s/it]
+ 30%|███       | 3/10 [00:26<00:55,  7.99s/it]
+ 40%|████      | 4/10 [00:32<00:44,  7.43s/it]
+ 50%|█████     | 5/10 [00:39<00:35,  7.11s/it]
+ 60%|██████    | 6/10 [00:45<00:27,  6.92s/it]
+ 70%|███████   | 7/10 [00:52<00:20,  6.81s/it]
+ 80%|████████  | 8/10 [00:58<00:13,  6.73s/it]
+ 90%|█████████ | 9/10 [01:05<00:06,  6.69s/it]
+100%|██████████| 10/10 [01:12<00:00,  6.65s/it]
+100%|██████████| 10/10 [01:12<00:00,  7.20s/it]
+INFO 11-28 21:09:10 [runner_utils.py:30] Model initialization complete.
+INFO 11-28 21:09:10 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 21:09:10 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 21:09:10 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 21:09:10 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 21:09:10 [runner_utils.py:30] Running model...
+INFO 11-28 21:09:10 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:06<00:59,  6.59s/it]
+ 20%|██        | 2/10 [00:13<00:52,  6.60s/it]
+ 30%|███       | 3/10 [00:19<00:46,  6.60s/it]
+ 40%|████      | 4/10 [00:26<00:39,  6.60s/it]
+ 50%|█████     | 5/10 [00:33<00:33,  6.60s/it]
+ 60%|██████    | 6/10 [00:39<00:26,  6.61s/it]
+ 70%|███████   | 7/10 [00:46<00:19,  6.61s/it]
+ 80%|████████  | 8/10 [00:52<00:13,  6.62s/it]
+ 90%|█████████ | 9/10 [00:59<00:06,  6.62s/it]
+100%|██████████| 10/10 [01:06<00:00,  6.62s/it]
+100%|██████████| 10/10 [01:06<00:00,  6.61s/it]
+INFO 11-28 21:10:20 [runner_utils.py:30] Iteration 1 completed in 69.28s
+INFO 11-28 21:10:20 [runner_utils.py:30] Average time over 1 runs: 69.28s
+INFO 11-28 21:10:20 [runner_utils.py:30] Total time spent: 69.28s
+[bench] 480p_33f_tp_m3 p0 s42 r0: pipeline 69.27s, DiT 66.09s
+[bench] 480p_33f_tp_m3 p0 s42 r0: pipeline 69.28s, DiT 66.09s
+INFO 11-28 21:10:20 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 21:10:20 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 21:10:20 [runner_utils.py:30] Running model...
+INFO 11-28 21:10:20 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:10<01:30, 10.01s/it]
+ 20%|██        | 2/10 [00:16<01:04,  8.01s/it]
+ 30%|███       | 3/10 [00:23<00:51,  7.38s/it]
+ 40%|████      | 4/10 [00:29<00:42,  7.08s/it]
+ 50%|█████     | 5/10 [00:36<00:34,  6.91s/it]
+ 60%|██████    | 6/10 [00:43<00:27,  6.81s/it]
+ 70%|███████   | 7/10 [00:49<00:20,  6.75s/it]
+ 80%|████████  | 8/10 [00:56<00:13,  6.70s/it]
+ 90%|█████████ | 9/10 [01:02<00:06,  6.67s/it]
+100%|██████████| 10/10 [01:09<00:00,  6.65s/it]
+100%|██████████| 10/10 [01:09<00:00,  6.95s/it]
+INFO 11-28 21:11:33 [runner_utils.py:30] Iteration 1 completed in 72.67s
+INFO 11-28 21:11:33 [runner_utils.py:30] Average time over 1 runs: 72.67s
+INFO 11-28 21:11:33 [runner_utils.py:30] Total time spent: 72.67s
+INFO 11-28 21:11:33 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 21:11:33 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 21:11:33 [runner_utils.py:30] Running model...
+INFO 11-28 21:11:33 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:06<00:59,  6.61s/it]
+ 20%|██        | 2/10 [00:13<00:52,  6.61s/it]
+ 30%|███       | 3/10 [00:19<00:46,  6.61s/it]
+ 40%|████      | 4/10 [00:26<00:39,  6.60s/it]
+ 50%|█████     | 5/10 [00:33<00:33,  6.60s/it]
+ 60%|██████    | 6/10 [00:39<00:26,  6.60s/it]
+ 70%|███████   | 7/10 [00:46<00:19,  6.60s/it]
+ 80%|████████  | 8/10 [00:52<00:13,  6.60s/it]
+ 90%|█████████ | 9/10 [00:59<00:06,  6.60s/it]
+100%|██████████| 10/10 [01:06<00:00,  6.60s/it]
+100%|██████████| 10/10 [01:06<00:00,  6.60s/it]
+INFO 11-28 21:12:42 [runner_utils.py:30] Iteration 1 completed in 69.17s
+INFO 11-28 21:12:42 [runner_utils.py:30] Average time over 1 runs: 69.17s
+INFO 11-28 21:12:42 [runner_utils.py:30] Total time spent: 69.17s
+[bench] 480p_33f_tp_m4_qk p0 s42 r0: pipeline 69.16s, DiT 65.99s
+[bench] 480p_33f_tp_m4_qk p0 s42 r0: pipeline 69.17s, DiT 65.99s
+INFO 11-28 21:12:43 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 21:12:43 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 21:12:43 [runner_utils.py:30] Running model...
+INFO 11-28 21:12:43 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:09<01:27,  9.77s/it]
+ 20%|██        | 2/10 [00:16<01:02,  7.84s/it]
+ 30%|███       | 3/10 [00:22<00:50,  7.22s/it]
+ 40%|████      | 4/10 [00:29<00:41,  6.93s/it]
+ 50%|█████     | 5/10 [00:35<00:33,  6.77s/it]
+ 60%|██████    | 6/10 [00:42<00:26,  6.68s/it]
+ 70%|███████   | 7/10 [00:48<00:19,  6.62s/it]
+ 80%|████████  | 8/10 [00:55<00:13,  6.57s/it]
+ 90%|█████████ | 9/10 [01:01<00:06,  6.54s/it]
+100%|██████████| 10/10 [01:08<00:00,  6.52s/it]
+100%|██████████| 10/10 [01:08<00:00,  6.81s/it]
+INFO 11-28 21:13:54 [runner_utils.py:30] Iteration 1 completed in 71.29s
+INFO 11-28 21:13:54 [runner_utils.py:30] Average time over 1 runs: 71.29s
+INFO 11-28 21:13:54 [runner_utils.py:30] Total time spent: 71.29s
+INFO 11-28 21:13:54 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 21:13:54 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 21:13:54 [runner_utils.py:30] Running model...
+INFO 11-28 21:13:54 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:06<00:58,  6.49s/it]
+ 20%|██        | 2/10 [00:13<00:52,  6.50s/it]
+ 30%|███       | 3/10 [00:19<00:45,  6.50s/it]
+ 40%|████      | 4/10 [00:25<00:38,  6.49s/it]
+ 50%|█████     | 5/10 [00:32<00:32,  6.49s/it]
+ 60%|██████    | 6/10 [00:38<00:25,  6.48s/it]
+ 70%|███████   | 7/10 [00:45<00:19,  6.49s/it]
+ 80%|████████  | 8/10 [00:51<00:12,  6.49s/it]
+ 90%|█████████ | 9/10 [00:58<00:06,  6.48s/it]
+100%|██████████| 10/10 [01:04<00:00,  6.49s/it]
+100%|██████████| 10/10 [01:04<00:00,  6.49s/it]
+INFO 11-28 21:15:02 [runner_utils.py:30] Iteration 1 completed in 68.05s
+INFO 11-28 21:15:02 [runner_utils.py:30] Average time over 1 runs: 68.05s
+INFO 11-28 21:15:02 [runner_utils.py:30] Total time spent: 68.05s
+[bench] 480p_33f_tp_m4_c2 p0 s42 r0: pipeline 68.04s, DiT 64.87s
+[bench] 480p_33f_tp_m4_c2 p0 s42 r0: pipeline 68.05s, DiT 64.87s
+INFO 11-28 21:15:03 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 21:15:03 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 21:15:03 [runner_utils.py:30] Running model...
+INFO 11-28 21:15:03 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:09<01:26,  9.64s/it]
+ 20%|██        | 2/10 [00:16<01:01,  7.74s/it]
+ 30%|███       | 3/10 [00:22<00:49,  7.13s/it]
+ 40%|████      | 4/10 [00:28<00:41,  6.84s/it]
+ 50%|█████     | 5/10 [00:35<00:33,  6.68s/it]
+ 60%|██████    | 6/10 [00:41<00:26,  6.59s/it]
+ 70%|███████   | 7/10 [00:48<00:19,  6.54s/it]
+ 80%|████████  | 8/10 [00:54<00:13,  6.50s/it]
+ 90%|█████████ | 9/10 [01:00<00:06,  6.48s/it]
+100%|██████████| 10/10 [01:07<00:00,  6.47s/it]
+100%|██████████| 10/10 [01:07<00:00,  6.74s/it]
+INFO 11-28 21:16:13 [runner_utils.py:30] Iteration 1 completed in 70.55s
+INFO 11-28 21:16:13 [runner_utils.py:30] Average time over 1 runs: 70.55s
+INFO 11-28 21:16:13 [runner_utils.py:30] Total time spent: 70.55s
+INFO 11-28 21:16:13 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 21:16:13 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 21:16:14 [runner_utils.py:30] Running model...
+INFO 11-28 21:16:14 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:06<00:58,  6.45s/it]
+ 20%|██        | 2/10 [00:12<00:51,  6.44s/it]
+ 30%|███       | 3/10 [00:19<00:45,  6.44s/it]
+ 40%|████      | 4/10 [00:25<00:38,  6.44s/it]
+ 50%|█████     | 5/10 [00:32<00:32,  6.45s/it]
+ 60%|██████    | 6/10 [00:38<00:25,  6.45s/it]
+ 70%|███████   | 7/10 [00:45<00:19,  6.44s/it]
+ 80%|████████  | 8/10 [00:51<00:12,  6.45s/it]
+ 90%|█████████ | 9/10 [00:58<00:06,  6.45s/it]
+100%|██████████| 10/10 [01:04<00:00,  6.44s/it]
+100%|██████████| 10/10 [01:04<00:00,  6.44s/it]
+INFO 11-28 21:17:21 [runner_utils.py:30] Iteration 1 completed in 67.60s
+INFO 11-28 21:17:21 [runner_utils.py:30] Average time over 1 runs: 67.60s
+INFO 11-28 21:17:21 [runner_utils.py:30] Total time spent: 67.61s
+[bench] 480p_33f_tp_m4_c4 p0 s42 r0: pipeline 67.59s, DiT 64.42s
+[bench] 480p_33f_tp_m4_c4 p0 s42 r0: pipeline 67.60s, DiT 64.42s
+[bench] results in ${RUN}/tp2_bf16_compile
+INFO 11-28 21:17:24 [runner_utils.py:30] Cleaned up resources.

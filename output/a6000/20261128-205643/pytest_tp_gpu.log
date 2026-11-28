@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.22, pytest-9.1.1, pluggy-1.7.0 -- ${ENV}/bin/python
+cachedir: ${WORKFLOW}/pytest-cache
+rootdir: ${REPO}
+configfile: pytest.ini
+plugins: anyio-4.15.1, timeout-2.4.0
+collecting ... collected 1 item
+
+tests/integration/accelerator/model_executor/test_wan_tensor_parallel_gpu.py::test_wan_tp2_bf16_and_int8_matches_single_gpu PASSED [100%]
+
+============================== 1 passed in 34.36s ==============================
