@@ -365,9 +365,21 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 - 解释 TP × INT8 加速比低于两者乘积的原因：INT8 只缩短计算，TP 通信不变；序列越短，计算越以 Linear 为主，通信占比越高。
 - 汇总高噪声、低噪声专家的量化敏感度：分别对比偏离度（LPIPS）和画质（VBench）。
 
-> **状态（M9）：采集配置与 nsys SQLite 拆解脚本已就绪，待 2×A6000 采集分析。**
-> - `benchmarks/wan22/bench.py` 在 `--nsys-capture` 下增加多 rank barrier 对齐与 `case:<name>` 外层 NVTX 标记。
-> - 新增 `benchmarks/wan22/configs/phase_m9_nsys.yaml`（4 步快速采集配置，同时覆盖高/低噪声双专家）及 `benchmarks/wan22/analyze_nsys.py`（基于 `CUPTI_ACTIVITY_KIND_RUNTIME` `correlationId` + `globalPid` 精确关联 NVTX 与 GPU kernel，按区间并集计算真实 `compute_union_ms`、`comm_union_ms`、`overlap_ms`、`comm_exposed_ms`、`idle_gap_ms` 及各类算子占比与 Top-30 kernel 审计表）。
+> **状态（M9）：已完成 2×A6000 Nsight Systems 采集、原始 Kernel 审计与 Amdahl 实证闭环（`output/a6000/20261128-220940/`，完整分析与面试问答见 [`m9_report_and_interview.md`](m9_report_and_interview.md)）。**
+> - 审计修正 Inductor 融合 Triton kernel 名称后的真实耗时拆解（GPU 0，`transformer`，单位 **ms / DiT call**；TP2 单步 = 2×call，CFG2 单步 = 1×call）：
+>
+>   | 配置 / Case | GPU Wall | 真实 NCCL | BF16 GEMM | INT8 GEMM | Attention 核心 | Triton 量化/反量化融合 | Triton Norm/RoPE/Elem | 真实并发重叠 (`Sum − Wall`) | 重叠占 NCCL % |
+>   |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+>   | `INT8 + CFG2` | 3595.2 | 0.0 | 1.5 | 1398.7 | 1456.0 | 636.4 | 103.5 | 1.3 | — |
+>   | `TP2 BF16 M3` | 3264.4 | 1196.0 | 1246.1 | 0.0 | 687.1 | 0.0 | 188.9 | 60.3 | 5.0% |
+>   | `TP2 BF16 M4 c=4` | 3207.6 | 1255.9 | 1436.5 | 0.0 | 702.8 | 0.0 | 225.3 | **419.4** | **33.4%** |
+>   | `TP2 INT8 M3` | 2859.7 | 1143.2 | 0.8 | 695.7 | 670.2 | 331.5 | 43.9 | 31.9 | 2.8% |
+>   | `TP2 INT8 M4 c=4` | 2748.8 | 1246.8 | 0.0 | 836.6 | 678.1 | 400.4 | 44.0 | **461.1** | **37.0%** |
+>   | `TP2 INT8 M4 c=4 nomerge` | **2745.0** | 1249.4 | 0.0 | 834.3 | 682.8 | 402.3 | 44.0 | **473.2** | **37.9%** |
+>
+> - **M4 硬件级归因闭合（误差 0.1 ms）**：`c=4` 真实把重叠率从 3–5% 拉升到 **33–38%**（BF16 +359 ms / INT8 +429 ms），但 PCIe A6000 上并发 `ncclDevKernel_AllReduce_RING_LL` 争抢 SM 且小 M 分块退化使 GEMM 慢 `+190.4 ms`（BF16）/ `+140.9 ms`（INT8），叠加 4× 小包 NCCL `+60–104 ms` 与 `cat/Attn` `+52–77 ms`，最终净省 `−56.8 ms/call`（BF16）与 `−110.9 ms/call`（INT8）。
+> - **Amdahl 模型对照（误差 `< 1.5%`）**：单卡等效 BF16 中 Linear 占 58.5%，INT8 净量化开销 362 ms/call（10.1%），Linear 实效 1.42× → 预测 1.21×（纯计算实测 1.19×；M6 理论上限仅 ~1.11×）。TP2 上 1136 ms/call 暴露通信占 34.8% 将 Linear 占比压低至 38.2% → 预测 `TP2+INT8 / TP2+BF16 = 1.125×`，实测 M3 1.14× / M4 c=4 1.17×。
+> - **专家敏感度汇总（A100, 10 prompts, 40 步）**：同 seed 偏离全来自高噪声专家（`int8_high` LPIPS 0.190 / PSNR 21.6 dB ≈ `int8_both` 0.190 / 21.6 dB；`int8_low` 仅 0.030 / 33.1 dB），VBench `imaging_quality` 全组持平（0.616–0.618 vs BF16 0.618）。
 
 ### M10（可选，4×A6000）混合并行
 
@@ -436,11 +448,11 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 | T5 与 INT8 双专家同时常驻时显存不足 | 先编码再释放 T5，或把 T5 放在 CPU；CFG2 下每卡只编码自己的那条 prompt |
 | 画质指标噪声大 | 固定 seed、保证足够的 prompt 数、报告置信区间 |
 
-## 8. 简历要点模板（实测后填数）
+## 8. 简历要点（已按实测填数，完整中英版与面试问答见 [`m9_report_and_interview.md`](m9_report_and_interview.md)）
 
-> **Wan2.2-A14B 多卡并行与 INT8 W8A8 推理优化（基于 xDiT）**
+> **Wan2.2-T2V-A14B 多卡并行与 INT8 W8A8 推理系统优化（基于 xDiT）**
 >
-> - **张量并行**：为 Wan2.2 双专家 DiT 实现 TP（Column/Row 分片、跨 rank 归约全维 QK-RMSNorm 统计量），在 host 侧分片以避免加载阶段 OOM；合并 Q/K 统计归约（每 block AllReduce 7→5 次），并分块重叠 Row GEMM 与通信。2×A6000 BF16 下每卡 x GB，双专家常驻。为 Wan2.2 T2V 补齐 CFG 并行。
-> - **并行策略对比**：在 2×A6000（注明 NVLink/PCIe）上对比单卡 offload、FSDP2+Ulysses2/CFG2、TP2、Ulysses2、Ring2、CFG2 的单步延迟、显存和通信量。TP2 相对单卡基线 DiT 加速 x×，最优组合 x×。
-> - **INT8 W8A8**：权重 per-channel、激活 per-token 动态量化，TP 下先分片再量化；自写 Triton GEMM，融合反量化、bias 和 GELU，相对 torchao 路径再快 x%。INT8 后单张 A6000 无需 offload 即可让双专家常驻。A100 上 480p/33 帧 DiT 加速 x×，叠加 SageAttention 后 x×；N 个 prompt 同 seed 对照 LPIPS 为 x，VBench（M 个维度）BF16 x vs INT8 y。
-> - **性能分析**：用 nsys 拆分 GEMM、注意力、通信的耗时占比，用实测时间占比代入 Amdahl 模型，解释加速比随序列长度的变化，以及 TP×INT8 叠加加速低于两者乘积的原因；对比高噪声、低噪声专家分别量化时的偏离度与画质。
+> - **双专家张量并行与通信重叠**：为 27B MoE 双专家视频 DiT 实现 Tensor Parallelism（Column/Row 分片、跨 rank fp32 归约全维 QK-RMSNorm、全零 peer bias 保障 PyTorch `torch.compile` SPMD 一致性），设计块级流式 meta-TP 加载与块级编译消除 48 GB 卡加载 OOM 与 Swap 颠簸（加载 42.5→10.4 min、编译 ~8 s），并补齐 Wan2.2 T2V CFG 并行；实现序列分块异步 AllReduce 重叠（`c=4`），将真实 GPU 计算-通信并发率从 3–5% 提升至 **33–38%**，BF16 TP2 反超 FSDP2+Ulysses2（6.44 s vs 6.55 s/步）。
+> - **2×A6000（PCIe Gen4 x16）并行策略系统评测与通信诊断**：定位 Intel 根复合体下 NCCL 默认回退 SHM 瓶颈，启用 `NCCL_P2P_LEVEL=PHB`（P2P/CUMEM）将 all_reduce/all_to_all 带宽提升至 **16.5 / 17.0 GB/s**；系统对比单卡 offload、FSDP2+Ulysses2/CFG2、TP2、Ulysses2、CFG2 × {BF16, INT8}，**`INT8+CFG2` 达 3.66 s/步**（相对单卡 INT8 1.99× 线性加速，相对单卡 BF16 offload 端到端 **6.82×**），验证 FSDP2 与 TorchAO `Int8Tensor` 不兼容，而 **`TP2+INT8` 为 2 卡唯一权重切分+INT8 方案**，常驻显存仅 **24.9 GiB**（峰值 29.2 GiB，较 `INT8+CFG2` 降 13.1 GiB）。
+> - **INT8 W8A8 与 MoE 双专家敏感度**：接入 per-channel weight / per-token activation INT8 动态量化并实现 TP 块级「先分片后量化」；单张 48 GB A6000 无需 offload 即可双专家常驻（峰值 42.3 GiB，端到端提速 3.45×）；A100 上 480p/33 帧 DiT 加速 1.17×（81 帧 1.12×），10 prompt 敏感度实验揭示同 seed 偏离全来自高噪声专家（高噪声 LPIPS 0.190 vs 低噪声 0.030），而独立画质 VBench `imaging_quality` 均与 BF16 持平（0.616–0.618 vs 0.618）。
+> - **Nsight Systems 剖析与 Amdahl 闭环建模**：开发基于 NVTX + `CUPTI_ACTIVITY_KIND_RUNTIME` `correlationId` 的多卡 nsys 区间并集分析工具，精确拆解 GEMM / Attention / NCCL / 量化开销与真实重叠率；将实测时间占比代入 Amdahl 模型预测 `TP2+INT8 / TP2+BF16 = 1.125×`（实测 1.14–1.17×，误差 < 1.5%），并量化揭示 `c=4` 重叠下并发 NCCL 抢占 SM（GEMM +141–190 ms）与小包通信开销（+60–104 ms）的硬件瓶颈。

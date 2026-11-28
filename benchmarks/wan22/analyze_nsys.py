@@ -41,6 +41,8 @@ CATEGORIES = (
     "other",
 )
 
+_INDUCTOR_TRITON_FUSED_RE = re.compile(r"^triton_(?:poi|red|per)_fused_", re.IGNORECASE)
+_INDUCTOR_QUANT_RE = re.compile(r"quant|dequant|amax|amin|absmax|zeros_like|clamp(?:_copy)?_div", re.IGNORECASE)
 _NCCL_RE = re.compile(
     r"nccl|allreduce|all_reduce|allgather|all_gather|alltoall|all_to_all|reducescatter|reduce_scatter",
     re.IGNORECASE,
@@ -58,7 +60,7 @@ _BF16_GEMM_RE = re.compile(
     re.IGNORECASE,
 )
 _QUANT_RE = re.compile(
-    r"quant|dequant|amax|absmax|triton_(?:red|per|poi)_fused_.*(?:abs.*(?:clamp|round|_to_copy)|_to_copy.*abs)",
+    r"quant|dequant|amax|absmax",
     re.IGNORECASE,
 )
 _ELEM_RE = re.compile(
@@ -70,6 +72,13 @@ _ELEM_RE = re.compile(
 
 def classify_kernel(name: str) -> str:
     """Classify a CUDA kernel name into one of the M9 breakdown categories."""
+    # Inductor names fused pointwise/reduction Triton kernels after adjacent ops
+    # (e.g. ``triton_poi_fused__to_copy_add_all_reduce_...`` or ``..._scaled_dot_product_...``);
+    # classify those as quant/dequant or elementwise before NCCL / attention matching.
+    if _INDUCTOR_TRITON_FUSED_RE.match(name):
+        if _INDUCTOR_QUANT_RE.search(name):
+            return "quant_dequant"
+        return "norm_rope_act_elem"
     if _NCCL_RE.search(name):
         return "comm_nccl"
     if _ATTENTION_RE.search(name):

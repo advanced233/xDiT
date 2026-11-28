@@ -373,12 +373,29 @@ def test_analyze_nsys_multi_rank_overlap_and_classification(tmp_path):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
-    # Classification priority: attention before cutlass/gemm, int8 before bf16 gemm, nccl first.
+    # Classification priority: Inductor fused Triton kernels before NCCL/attention,
+    # attention before cutlass/gemm, int8 before bf16 gemm.
     assert mod.classify_kernel("ncclDevKernel_AllReduce_Sum_bf16_RING_LL") == "comm_nccl"
     assert mod.classify_kernel("cutlass_flash_fwd_kernel_bf16_hdim128") == "attention"
     assert mod.classify_kernel("ampere_i16832gemm_128x128_ldg8_tn") == "gemm_int8"
     assert mod.classify_kernel("nvjet_tst_256x128_64x4_2x1_v_bz_TNT") == "gemm_bf16"
     assert mod.classify_kernel("triton_red_fused__to_copy_abs_clamp_div_max_round_0") == "quant_dequant"
+    assert (
+        mod.classify_kernel(
+            "triton_poi_fused__to_copy_add_all_reduce_clamp_div_expand_maximum_minimum_mul_neg_view_zeros_like_5"
+        )
+        == "quant_dequant"
+    )
+    assert (
+        mod.classify_kernel(
+            "triton_poi_fused__scaled_dot_product_flash_attention__to_copy_add_clamp_copy_div_expand_maximum_minimum_0"
+        )
+        == "quant_dequant"
+    )
+    assert (
+        mod.classify_kernel("triton_poi_fused__to_copy_add_all_reduce_copy_div_mul_rsqrt_slice_sub_unbind_view_3")
+        == "norm_rope_act_elem"
+    )
     assert mod.classify_kernel("triton_poi_fused_gelu_add_0") == "norm_rope_act_elem"
 
     db_path = tmp_path / "trace.sqlite"
