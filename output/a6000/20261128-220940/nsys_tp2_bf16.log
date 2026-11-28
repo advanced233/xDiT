@@ -1,0 +1,233 @@
+W1128 22:09:51.643000 2667073 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 22:09:51.667000 2667073 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+W1128 22:09:52.178000 2667075 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 22:09:52.208000 2667075 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+DEBUG 11-28 22:09:53 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-28 22:09:53 [args.py:1520] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 22:09:53 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+DEBUG 11-28 22:09:54 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-28 22:09:54 [args.py:1520] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 22:09:54 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+INFO 11-28 22:09:54 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 22:09:54 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 22:09:54 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 22:09:54 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 22:09:54 [runner_utils.py:30] Initializing model: Wan2.2-T2V
+INFO 11-28 22:09:54 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 22:09:54 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 22:09:54 [runner_utils.py:30] Loading model pipeline...
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Couldn't connect to the Hub: Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]INFO 11-28 22:09:57 [runner_utils.py:30] Initializing runtime state...
+
+Loading pipeline components...:  50%|█████     | 3/6 [00:01<00:01,  1.62it/s]
+
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s][A
+Loading weights: 100%|██████████| 242/242 [00:00<00:00, 4443.16it/s]
+
+Loading pipeline components...:  83%|████████▎ | 5/6 [00:02<00:00,  2.67it/s]
+Loading pipeline components...: 100%|██████████| 6/6 [00:02<00:00,  3.29it/s]
+Loading pipeline components...: 100%|██████████| 6/6 [00:02<00:00,  2.74it/s]
+WARNING 11-28 22:09:57 [logger.py:126] Model parallel is not initialized, initializing...
+WARNING 11-28 22:09:57 [logger.py:126] Using SDPA_FLASH as attention backend.
+INFO 11-28 22:10:27 [runner_utils.py:30]   self-fill transformer block 0: host cur/anon/file ? GB, VRAM 0.70GB
+INFO 11-28 22:12:23 [runner_utils.py:30]   self-fill transformer block 8: host cur/anon/file ? GB, VRAM 3.53GB
+INFO 11-28 22:12:55 [runner_utils.py:30]   self-fill transformer block 16: host cur/anon/file ? GB, VRAM 6.36GB
+INFO 11-28 22:14:02 [runner_utils.py:30]   self-fill transformer block 24: host cur/anon/file ? GB, VRAM 9.18GB
+INFO 11-28 22:15:01 [runner_utils.py:30]   self-fill transformer block 32: host cur/anon/file ? GB, VRAM 12.01GB
+INFO 11-28 22:15:55 [runner_utils.py:30] TP-sharded and filled transformer (tp=2). host ? GB, VRAM 14.65GB
+INFO 11-28 22:16:26 [runner_utils.py:30]   self-fill transformer_2 block 0: host cur/anon/file ? GB, VRAM 15.35GB
+INFO 11-28 22:18:27 [runner_utils.py:30]   self-fill transformer_2 block 8: host cur/anon/file ? GB, VRAM 18.17GB
+INFO 11-28 22:18:57 [runner_utils.py:30]   self-fill transformer_2 block 16: host cur/anon/file ? GB, VRAM 20.99GB
+INFO 11-28 22:19:58 [runner_utils.py:30]   self-fill transformer_2 block 24: host cur/anon/file ? GB, VRAM 23.81GB
+INFO 11-28 22:20:52 [runner_utils.py:30]   self-fill transformer_2 block 32: host cur/anon/file ? GB, VRAM 26.63GB
+INFO 11-28 22:21:41 [runner_utils.py:30] TP-sharded and filled transformer_2 (tp=2). host ? GB, VRAM 29.27GB
+INFO 11-28 22:21:44 [runner_utils.py:30] Broadcast-filled text_encoder for TP (tp=2). host ? GB, VRAM 40.64GB
+INFO 11-28 22:21:45 [runner_utils.py:30] Torch.compile enabled. Warming up torch compiler ...
+
+  0%|          | 0/4 [00:00<?, ?it/s]
+ 25%|██▌       | 1/4 [00:08<00:24,  8.24s/it]
+ 50%|█████     | 2/4 [00:14<00:14,  7.23s/it]
+ 75%|███████▌  | 3/4 [00:21<00:06,  6.92s/it]
+100%|██████████| 4/4 [00:27<00:00,  6.77s/it]
+100%|██████████| 4/4 [00:27<00:00,  6.97s/it]
+INFO 11-28 22:22:17 [runner_utils.py:30] Model initialization complete.
+INFO 11-28 22:22:17 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 22:22:17 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 22:22:17 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 22:22:17 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+INFO 11-28 22:22:21 [runner_utils.py:30] Running model...
+INFO 11-28 22:22:21 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/4 [00:00<?, ?it/s]
+ 25%|██▌       | 1/4 [00:06<00:19,  6.53s/it]
+ 50%|█████     | 2/4 [00:13<00:13,  6.53s/it]
+ 75%|███████▌  | 3/4 [00:19<00:06,  6.53s/it]
+100%|██████████| 4/4 [00:26<00:00,  6.53s/it]
+100%|██████████| 4/4 [00:26<00:00,  6.53s/it]
+INFO 11-28 22:22:50 [runner_utils.py:30] Iteration 1 completed in 29.30s
+INFO 11-28 22:22:50 [runner_utils.py:30] Average time over 1 runs: 29.30s
+INFO 11-28 22:22:50 [runner_utils.py:30] Total time spent: 29.30s
+[bench] 480p_33f_prof_tp_m3 p0 s42 r0: pipeline 29.28s, DiT 26.12s
+[bench] 480p_33f_prof_tp_m3 p0 s42 r0: pipeline 29.30s, DiT 26.12s
+INFO 11-28 22:22:56 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 22:22:56 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 22:22:56 [runner_utils.py:30] Running model...
+INFO 11-28 22:22:56 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/4 [00:00<?, ?it/s]
+ 25%|██▌       | 1/4 [00:07<00:22,  7.63s/it]
+ 50%|█████     | 2/4 [00:14<00:13,  6.91s/it]
+ 75%|███████▌  | 3/4 [00:20<00:06,  6.68s/it]
+100%|██████████| 4/4 [00:26<00:00,  6.57s/it]
+100%|██████████| 4/4 [00:26<00:00,  6.71s/it]
+INFO 11-28 22:23:26 [runner_utils.py:30] Iteration 1 completed in 29.99s
+INFO 11-28 22:23:26 [runner_utils.py:30] Average time over 1 runs: 29.99s
+INFO 11-28 22:23:26 [runner_utils.py:30] Total time spent: 30.00s
+INFO 11-28 22:23:26 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 22:23:26 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+INFO 11-28 22:23:26 [runner_utils.py:30] Running model...
+INFO 11-28 22:23:26 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/4 [00:00<?, ?it/s]
+ 25%|██▌       | 1/4 [00:06<00:19,  6.41s/it]
+ 50%|█████     | 2/4 [00:12<00:12,  6.42s/it]
+ 75%|███████▌  | 3/4 [00:19<00:06,  6.42s/it]
+100%|██████████| 4/4 [00:25<00:00,  6.42s/it]
+100%|██████████| 4/4 [00:25<00:00,  6.42s/it]
+INFO 11-28 22:23:55 [runner_utils.py:30] Iteration 1 completed in 28.85s
+INFO 11-28 22:23:55 [runner_utils.py:30] Average time over 1 runs: 28.85s
+INFO 11-28 22:23:55 [runner_utils.py:30] Total time spent: 28.85s
+[bench] 480p_33f_prof_tp_m4_c4 p0 s42 r0: pipeline 28.83s, DiT 25.65s
+[bench] 480p_33f_prof_tp_m4_c4 p0 s42 r0: pipeline 28.85s, DiT 25.66s
+[bench] results in ${RUN}/tp2_bf16_bench
+INFO 11-28 22:24:04 [runner_utils.py:30] Cleaned up resources.
+Capture range started in the application.
+Capture range ended in the application.
+Generating '${XDIT_WORK}/tmp/nsys-report-28f8.qdstrm'
+Capture range started in the application.
+Capture range ended in the application.
+Generating '${XDIT_WORK}/tmp/nsys-report-5390.qdstrm'
+Processing events...
+
+[2/2] [0%                          ] tp2_bf16.2.nsys-rep
+[2/2] [0%                          ] tp2_bf16.2.nsys-rep
+[2/2] [13%                         ] tp2_bf16.2.nsys-rep
+[2/2] [11%                         ] tp2_bf16.2.nsys-rep
+[2/2] [9%                          ] tp2_bf16.2.nsys-rep
+[2/2] [=15%                        ] tp2_bf16.2.nsys-rep
+[2/2] [==21%                       ] tp2_bf16.2.nsys-rep
+[2/2] [==18%                       ] tp2_bf16.2.nsys-rep
+[2/2] [=16%                        ] tp2_bf16.2.nsys-rep
+[2/2] [=15%                        ] tp2_bf16.2.nsys-rep
+[2/2] [13%                         ] tp2_bf16.2.nsys-rep
+[2/2] [12%                         ] tp2_bf16.2.nsys-rep
+[2/2] [11%                         ] tp2_bf16.2.nsys-rep
+[2/2] [10%                         ] tp2_bf16.2.nsys-rep
+[2/2] [9%                          ] tp2_bf16.2.nsys-rep
+[2/2] [13%                         ] tp2_bf16.2.nsys-rep
+[2/2] [=16%                        ] tp2_bf16.2.nsys-rep
+[2/2] [=15%                        ] tp2_bf16.2.nsys-rep
+[2/2] [14%                         ] tp2_bf16.2.nsys-rep
+[2/2] [13%                         ] tp2_bf16.2.nsys-rep
+[2/2] [12%                         ] tp2_bf16.2.nsys-rep
+[2/2] [13%                         ] tp2_bf16.2.nsys-rep
+[2/2] [12%                         ] tp2_bf16.2.nsys-rep
+[2/2] [11%                         ] tp2_bf16.2.nsys-rep
+[2/2] [10%                         ] tp2_bf16.2.nsys-rep
+[2/2] [9%                          ] tp2_bf16.2.nsys-rep
+[2/2] [8%                          ] tp2_bf16.2.nsys-rep
+[2/2] [7%                          ] tp2_bf16.2.nsys-rep
+[2/2] [6%                          ] tp2_bf16.2.nsys-rep
+[2/2] [5%                          ] tp2_bf16.2.nsys-rep
+[2/2] [5%                          ] tp2_bf16.2.nsys-rep
+[2/2] [6%                          ] tp2_bf16.2.nsys-rep
+[2/2] [8%                          ] tp2_bf16.2.nsys-rep
+[2/2] [9%                          ] tp2_bf16.2.nsys-rep
+[2/2] [10%                         ] tp2_bf16.2.nsys-rep
+[2/2] [11%                         ] tp2_bf16.2.nsys-rep
+[2/2] [13%                         ] tp2_bf16.2.nsys-rep
+[2/2] [14%                         ] tp2_bf16.2.nsys-rep
+[2/2] [=15%                        ] tp2_bf16.2.nsys-rep
+[2/2] [=17%                        ] tp2_bf16.2.nsys-rep
+[2/2] [==18%                       ] tp2_bf16.2.nsys-rep
+[2/2] [==19%                       ] tp2_bf16.2.nsys-rep
+[2/2] [==20%                       ] tp2_bf16.2.nsys-rep
+[2/2] [==21%                       ] tp2_bf16.2.nsys-rep
+[2/2] [===23%                      ] tp2_bf16.2.nsys-rep
+[2/2] [===24%                      ] tp2_bf16.2.nsys-rep
+[2/2] [====25%                     ] tp2_bf16.2.nsys-rep
+[2/2] [====27%                     ] tp2_bf16.2.nsys-rep
+[2/2] [====28%                     ] tp2_bf16.2.nsys-rep
+[2/2] [=====29%                    ] tp2_bf16.2.nsys-rep
+[2/2] [=====30%                    ] tp2_bf16.2.nsys-rep
+[2/2] [=====32%                    ] tp2_bf16.2.nsys-rep
+[2/2] [======33%                   ] tp2_bf16.2.nsys-rep
+[2/2] [======34%                   ] tp2_bf16.2.nsys-rep
+[2/2] [======35%                   ] tp2_bf16.2.nsys-rep
+[2/2] [=======37%                  ] tp2_bf16.2.nsys-rep
+[2/2] [=======38%                  ] tp2_bf16.2.nsys-rep
+[2/2] [=======39%                  ] tp2_bf16.2.nsys-rep
+[2/2] [========40%                 ] tp2_bf16.2.nsys-rep
+[2/2] [========42%                 ] tp2_bf16.2.nsys-rep
+[2/2] [=========43%                ] tp2_bf16.2.nsys-rep
+[2/2] [=========44%                ] tp2_bf16.2.nsys-rep
+[2/2] [=========46%                ] tp2_bf16.2.nsys-rep
+[2/2] [==========47%               ] tp2_bf16.2.nsys-rep
+[2/2] [==========48%               ] tp2_bf16.2.nsys-rep
+[2/2] [==========49%               ] tp2_bf16.2.nsys-rep
+[2/2] [===========50%              ] tp2_bf16.2.nsys-rep
+[2/2] [===========52%              ] tp2_bf16.2.nsys-rep
+[2/2] [===========53%              ] tp2_bf16.2.nsys-rep
+[2/2] [============54%             ] tp2_bf16.2.nsys-rep
+[2/2] [============55%             ] tp2_bf16.2.nsys-rep
+[2/2] [============56%             ] tp2_bf16.2.nsys-rep
+[2/2] [=============58%            ] tp2_bf16.2.nsys-rep
+[2/2] [=============59%            ] tp2_bf16.2.nsys-rep
+[2/2] [=============60%            ] tp2_bf16.2.nsys-rep
+[2/2] [==============61%           ] tp2_bf16.2.nsys-rep
+[2/2] [==============62%           ] tp2_bf16.2.nsys-rep
+[2/2] [==============64%           ] tp2_bf16.2.nsys-rep
+[2/2] [===============65%          ] tp2_bf16.2.nsys-rep
+[2/2] [===============66%          ] tp2_bf16.2.nsys-rep
+[2/2] [===============67%          ] tp2_bf16.2.nsys-rep
+[2/2] [================68%         ] tp2_bf16.2.nsys-rep
+[2/2] [================70%         ] tp2_bf16.2.nsys-rep
+[2/2] [================71%         ] tp2_bf16.2.nsys-rep
+[2/2] [=================72%        ] tp2_bf16.2.nsys-rep
+[2/2] [=================73%        ] tp2_bf16.2.nsys-rep
+[2/2] [=================74%        ] tp2_bf16.2.nsys-rep
+[2/2] [==================75%       ] tp2_bf16.2.nsys-rep
+[2/2] [==================77%       ] tp2_bf16.2.nsys-rep
+[2/2] [==================78%       ] tp2_bf16.2.nsys-rep
+[2/2] [===================79%      ] tp2_bf16.2.nsys-rep
+[2/2] [===================80%      ] tp2_bf16.2.nsys-rep
+[2/2] [===================82%      ] tp2_bf16.2.nsys-rep
+[2/2] [====================83%     ] tp2_bf16.2.nsys-rep
+[2/2] [====================84%     ] tp2_bf16.2.nsys-rep
+[2/2] [========================100%] tp2_bf16.2.nsys-rep
+[2/2] [========================100%] tp2_bf16.2.nsys-rep
+Generated:
+	${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_bf16.1.nsys-rep
+	${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_bf16.2.nsys-rep

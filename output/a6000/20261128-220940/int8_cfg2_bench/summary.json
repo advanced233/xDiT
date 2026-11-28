@@ -1,0 +1,23 @@
+[
+  {
+    "case": "480p_33f_prof_baseline",
+    "prompt_index": "0",
+    "seed": "42",
+    "repeats": "1",
+    "clean_repeats": "1",
+    "pipeline_s_median": "17.66698046875",
+    "dit_ms_median": "14589.31298828125",
+    "dit_peak_gib_max": "40.53608179092407",
+    "run_peak_gib_max": "42.31371784210205",
+    "rank0_dit_peak_gib_max": "40.53608179092407",
+    "rank0_run_peak_gib_max": "42.31371784210205",
+    "rank1_dit_peak_gib_max": "40.53608179092407",
+    "rank1_run_peak_gib_max": "42.31371784210205",
+    "transformer_steps": "3",
+    "transformer_total_ms_median": "10938.769775390625",
+    "transformer_step_ms_median": "3647.216796875",
+    "transformer_2_steps": "1",
+    "transformer_2_total_ms_median": "3650.543212890625",
+    "transformer_2_step_ms_median": "3650.543212890625"
+  }
+]

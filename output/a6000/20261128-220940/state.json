@@ -1,0 +1,330 @@
+{
+  "baseline": "2f601d8aa7339a127871dd275756fc91aa44a4e9",
+  "start": "2026-11-28T22:09:42.023295+08:00",
+  "jobs": {
+    "tp2_bf16": {
+      "queued_at": "2026-11-28T22:09:42.976940+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "numa": 1,
+      "start": "2026-11-28T22:09:43.258016+08:00",
+      "mode": "repeat",
+      "cases": [
+        "480p_33f_prof_tp_m3",
+        "480p_33f_prof_tp_m4_c4"
+      ],
+      "command": [
+        "nsys",
+        "profile",
+        "-t",
+        "cuda,nvtx",
+        "--sample=none",
+        "--cpuctxsw=none",
+        "--capture-range=cudaProfilerApi",
+        "--capture-range-end=repeat",
+        "-o",
+        "${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_bf16",
+        "--force-overwrite=true",
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "30167",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase_m9_nsys.yaml",
+        "--nsys-capture",
+        "--output-dir",
+        "${RUN}/tp2_bf16_bench",
+        "--case",
+        "480p_33f_prof_tp_m3",
+        "--case",
+        "480p_33f_prof_tp_m4_c4",
+        "--runner-arg",
+        "tensor_parallel_degree=2",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 30167,
+      "nccl_p2p_level": "PHB",
+      "case_observed_seconds": {
+        "480p_33f_prof_tp_m3": 796.5,
+        "480p_33f_prof_tp_m4_c4": 863.4
+      },
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T22:24:13.059967+08:00",
+      "load_or_init_until_compile_seconds": 721.7,
+      "load_and_warmup_until_inference_seconds": 757.7,
+      "elapsed_seconds": 869.81,
+      "foreign_processes": false
+    },
+    "tp2_int8": {
+      "queued_at": "2026-11-28T22:24:24.859465+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "numa": 1,
+      "start": "2026-11-28T22:24:25.094869+08:00",
+      "mode": "repeat",
+      "cases": [
+        "480p_33f_prof_tp_m3",
+        "480p_33f_prof_tp_m4_c4",
+        "480p_33f_prof_tp_m4_c4_nomerge"
+      ],
+      "command": [
+        "nsys",
+        "profile",
+        "-t",
+        "cuda,nvtx",
+        "--sample=none",
+        "--cpuctxsw=none",
+        "--capture-range=cudaProfilerApi",
+        "--capture-range-end=repeat",
+        "-o",
+        "${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_int8",
+        "--force-overwrite=true",
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "30518",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase_m9_nsys.yaml",
+        "--nsys-capture",
+        "--output-dir",
+        "${RUN}/tp2_int8_bench",
+        "--case",
+        "480p_33f_prof_tp_m3",
+        "--case",
+        "480p_33f_prof_tp_m4_c4",
+        "--case",
+        "480p_33f_prof_tp_m4_c4_nomerge",
+        "--runner-arg",
+        "tensor_parallel_degree=2",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 30518,
+      "nccl_p2p_level": "PHB",
+      "case_observed_seconds": {
+        "480p_33f_prof_tp_m3": 817.5,
+        "480p_33f_prof_tp_m4_c4": 877.6,
+        "480p_33f_prof_tp_m4_c4_nomerge": 944.6
+      },
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T22:40:21.523616+08:00",
+      "load_or_init_until_compile_seconds": 750.9,
+      "load_and_warmup_until_inference_seconds": 783.9,
+      "elapsed_seconds": 956.43,
+      "foreign_processes": false
+    },
+    "int8_cfg2": {
+      "queued_at": "2026-11-28T22:40:37.207285+08:00",
+      "status": "COMPLETED",
+      "gpu_indices": [
+        6,
+        7
+      ],
+      "numa": 1,
+      "start": "2026-11-28T22:40:37.459833+08:00",
+      "mode": "stop",
+      "cases": [
+        "480p_33f_prof_baseline"
+      ],
+      "command": [
+        "nsys",
+        "profile",
+        "-t",
+        "cuda,nvtx",
+        "--sample=none",
+        "--cpuctxsw=none",
+        "--capture-range=cudaProfilerApi",
+        "--capture-range-end=stop",
+        "-o",
+        "${XDIT_WORK}/tmp/m9_nsys_20261128-220940/int8_cfg2",
+        "--force-overwrite=true",
+        "${ENV}/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--nproc_per_node",
+        "2",
+        "--master_port",
+        "29897",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase_m9_nsys.yaml",
+        "--nsys-capture",
+        "--output-dir",
+        "${RUN}/int8_cfg2_bench",
+        "--case",
+        "480p_33f_prof_baseline",
+        "--runner-arg",
+        "use_cfg_parallel=true",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "memory_efficient_replicated_load=true",
+        "--runner-arg",
+        "use_torch_compile=true"
+      ],
+      "port": 29897,
+      "nccl_p2p_level": "PHB",
+      "case_observed_seconds": {
+        "480p_33f_prof_baseline": 787.3
+      },
+      "returncode": 0,
+      "resources_released_at": "2026-11-28T22:53:51.014401+08:00",
+      "load_or_init_until_compile_seconds": 726.5,
+      "load_and_warmup_until_inference_seconds": 764.5,
+      "elapsed_seconds": 793.56,
+      "foreign_processes": false
+    }
+  },
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "torchao": "0.18.0+cu126",
+    "diffusers": "0.41.0",
+    "transformers": "5.20.2"
+  },
+  "nsys": "NVIDIA Nsight Systems version 2025.3.2.474-253236389321v0",
+  "perf_event_paranoid": "4",
+  "profiles": {
+    "tp2_bf16": {
+      "expected_cases": [
+        "480p_33f_prof_tp_m3",
+        "480p_33f_prof_tp_m4_c4"
+      ],
+      "attempts": [
+        "tp2_bf16"
+      ],
+      "missing_cases": []
+    },
+    "tp2_int8": {
+      "expected_cases": [
+        "480p_33f_prof_tp_m3",
+        "480p_33f_prof_tp_m4_c4",
+        "480p_33f_prof_tp_m4_c4_nomerge"
+      ],
+      "attempts": [
+        "tp2_int8"
+      ],
+      "missing_cases": []
+    },
+    "int8_cfg2": {
+      "expected_cases": [
+        "480p_33f_prof_baseline"
+      ],
+      "attempts": [
+        "int8_cfg2"
+      ],
+      "missing_cases": []
+    }
+  },
+  "exports": {
+    "tp2_bf16.1": {
+      "report_bytes": 15443742,
+      "export_rc": 0,
+      "analysis_rc": 0,
+      "total_kernels": 38616,
+      "cases": [
+        "480p_33f_prof_tp_m3"
+      ],
+      "devices_by_case": {
+        "480p_33f_prof_tp_m3": [
+          "0",
+          "1"
+        ]
+      }
+    },
+    "tp2_bf16.2": {
+      "report_bytes": 24267898,
+      "export_rc": 0,
+      "analysis_rc": 0,
+      "total_kernels": 48856,
+      "cases": [
+        "480p_33f_prof_tp_m4_c4"
+      ],
+      "devices_by_case": {
+        "480p_33f_prof_tp_m4_c4": [
+          "0",
+          "1"
+        ]
+      }
+    },
+    "tp2_int8.1": {
+      "report_bytes": 13637637,
+      "export_rc": 0,
+      "analysis_rc": 0,
+      "total_kernels": 43736,
+      "cases": [
+        "480p_33f_prof_tp_m3"
+      ],
+      "devices_by_case": {
+        "480p_33f_prof_tp_m3": [
+          "0",
+          "1"
+        ]
+      }
+    },
+    "tp2_int8.2": {
+      "report_bytes": 19606841,
+      "export_rc": 0,
+      "analysis_rc": 0,
+      "total_kernels": 66136,
+      "cases": [
+        "480p_33f_prof_tp_m4_c4"
+      ],
+      "devices_by_case": {
+        "480p_33f_prof_tp_m4_c4": [
+          "0",
+          "1"
+        ]
+      }
+    },
+    "tp2_int8.3": {
+      "report_bytes": 21769056,
+      "export_rc": 0,
+      "analysis_rc": 0,
+      "total_kernels": 67416,
+      "cases": [
+        "480p_33f_prof_tp_m4_c4_nomerge"
+      ],
+      "devices_by_case": {
+        "480p_33f_prof_tp_m4_c4_nomerge": [
+          "0",
+          "1"
+        ]
+      }
+    },
+    "int8_cfg2": {
+      "report_bytes": 2695245,
+      "export_rc": 0,
+      "analysis_rc": 0,
+      "total_kernels": 24254,
+      "cases": [
+        "480p_33f_prof_baseline"
+      ],
+      "devices_by_case": {
+        "480p_33f_prof_baseline": [
+          "0",
+          "1"
+        ]
+      }
+    }
+  },
+  "stats": {},
+  "final_analysis_rc": 0,
+  "finish": "2026-11-28T22:54:14.004132+08:00"
+}

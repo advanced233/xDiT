@@ -1,0 +1,130 @@
+W1128 22:40:45.111000 2765920 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 22:40:45.111000 2765921 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 22:40:45.142000 2765920 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1128 22:40:45.142000 2765921 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+DEBUG 11-28 22:40:47 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+DEBUG 11-28 22:40:47 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-28 22:40:47 [args.py:1520] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 22:40:47 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+WARNING 11-28 22:40:47 [args.py:1520] Distributed environment is not initialized. Initializing...
+DEBUG 11-28 22:40:47 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:${LOCAL_PATH} backend=nccl
+INFO 11-28 22:40:47 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 22:40:47 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 22:40:47 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 22:40:47 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 22:40:47 [runner_utils.py:30] Initializing model: Wan2.2-T2V
+INFO 11-28 22:40:47 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 22:40:47 [runner_utils.py:30] Loading model pipeline...
+INFO 11-28 22:40:47 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-28 22:40:47 [runner_utils.py:30] Replicated rank0-broadcast load enabled by --memory_efficient_replicated_load (host peak 1x the model, not Nx).
+INFO 11-28 22:40:47 [runner_utils.py:30] transformer quantization: requested=int8, backend=torchao, storage=torchao_w8a8_dynamic_per_row_symmetric, materialization=blockwise, parameters=torchao_int8_tensor_subclass, auxiliary=backend_managed, trainability=inference_only, serialization=torchao_version_dependent
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+${ENV}/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+INFO 11-28 22:40:48 [runner_utils.py:30] transformer_2 quantization: requested=int8, backend=torchao, storage=torchao_w8a8_dynamic_per_row_symmetric, materialization=blockwise, parameters=torchao_int8_tensor_subclass, auxiliary=backend_managed, trainability=inference_only, serialization=torchao_version_dependent
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+${ENV}/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Could not reach the Hub (Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Couldn't connect to the Hub: Cannot reach https:${LOCAL_PATH} offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]
+Loading pipeline components...:  17%|█▋        | 1/6 [00:01<00:07,  1.53s/it]INFO 11-28 22:40:50 [runner_utils.py:30] Initializing runtime state...
+
+
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s][A
+Loading weights: 100%|██████████| 242/242 [00:00<00:00, 4734.20it/s]
+
+Loading pipeline components...:  83%|████████▎ | 5/6 [00:01<00:00,  3.48it/s]
+Loading pipeline components...: 100%|██████████| 6/6 [00:01<00:00,  3.31it/s]
+WARNING 11-28 22:40:50 [logger.py:126] Model parallel is not initialized, initializing...
+WARNING 11-28 22:40:50 [logger.py:126] Using SDPA_FLASH as attention backend.
+INFO 11-28 22:40:50 [runner_utils.py:30] GEMM quantization: transformer.blocks -> INT8
+INFO 11-28 22:40:50 [runner_utils.py:30] GEMM quantization: transformer_2.blocks -> INT8
+INFO 11-28 22:41:19 [runner_utils.py:30]   self-fill transformer block 0: host cur/anon/file ? GB, VRAM 0.70GB
+INFO 11-28 22:43:18 [runner_utils.py:30]   self-fill transformer block 8: host cur/anon/file ? GB, VRAM 3.52GB
+INFO 11-28 22:43:54 [runner_utils.py:30]   self-fill transformer block 16: host cur/anon/file ? GB, VRAM 6.34GB
+INFO 11-28 22:45:01 [runner_utils.py:30]   self-fill transformer block 24: host cur/anon/file ? GB, VRAM 9.15GB
+INFO 11-28 22:45:59 [runner_utils.py:30]   self-fill transformer block 32: host cur/anon/file ? GB, VRAM 11.97GB
+INFO 11-28 22:46:52 [runner_utils.py:30] Broadcast-filled transformer from rank0 (replicated). host ? GB, VRAM 14.60GB
+INFO 11-28 22:46:55 [runner_utils.py:30] Broadcast-filled text_encoder from rank0 (replicated). host ? GB, VRAM 25.96GB
+INFO 11-28 22:47:26 [runner_utils.py:30]   self-fill transformer_2 block 0: host cur/anon/file ? GB, VRAM 26.67GB
+INFO 11-28 22:49:27 [runner_utils.py:30]   self-fill transformer_2 block 8: host cur/anon/file ? GB, VRAM 29.48GB
+INFO 11-28 22:49:58 [runner_utils.py:30]   self-fill transformer_2 block 16: host cur/anon/file ? GB, VRAM 32.30GB
+INFO 11-28 22:51:00 [runner_utils.py:30]   self-fill transformer_2 block 24: host cur/anon/file ? GB, VRAM 35.11GB
+INFO 11-28 22:51:54 [runner_utils.py:30]   self-fill transformer_2 block 32: host cur/anon/file ? GB, VRAM 37.93GB
+INFO 11-28 22:52:43 [runner_utils.py:30] Broadcast-filled transformer_2 from rank0 (replicated). host ? GB, VRAM 40.56GB
+INFO 11-28 22:52:44 [runner_utils.py:30] Torch.compile enabled. Warming up torch compiler ...
+
+  0%|          | 0/4 [00:00<?, ?it/s]${ENV}/lib/python3.10/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:707: UserWarning: Int8Tensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+${ENV}/lib/python3.10/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:707: UserWarning: Int8Tensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+
+ 25%|██▌       | 1/4 [00:20<01:00, 20.20s/it]
+ 50%|█████     | 2/4 [00:23<00:20, 10.47s/it]
+ 75%|███████▌  | 3/4 [00:27<00:07,  7.37s/it]
+100%|██████████| 4/4 [00:31<00:00,  5.91s/it]
+100%|██████████| 4/4 [00:31<00:00,  7.80s/it]
+INFO 11-28 22:53:19 [runner_utils.py:30] Model initialization complete.
+INFO 11-28 22:53:19 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 22:53:19 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-28 22:53:19 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-28 22:53:19 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+INFO 11-28 22:53:22 [runner_utils.py:30] Running model...
+INFO 11-28 22:53:22 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/4 [00:00<?, ?it/s]${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+${ENV}/lib/python3.10/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+
+ 25%|██▌       | 1/4 [00:03<00:10,  3.65s/it]
+ 50%|█████     | 2/4 [00:07<00:07,  3.65s/it]
+ 75%|███████▌  | 3/4 [00:10<00:03,  3.65s/it]
+100%|██████████| 4/4 [00:14<00:00,  3.65s/it]
+100%|██████████| 4/4 [00:14<00:00,  3.65s/it]
+INFO 11-28 22:53:40 [runner_utils.py:30] Iteration 1 completed in 17.67s
+INFO 11-28 22:53:40 [runner_utils.py:30] Average time over 1 runs: 17.67s
+INFO 11-28 22:53:40 [runner_utils.py:30] Total time spent: 17.67s
+Capture range started in the application.
+Capture range ended in the application.
+Generating '${XDIT_WORK}/tmp/nsys-report-08f1.qdstrm'
+
+[1/1] [0%                          ] int8_cfg2.nsys-repProcessing events...
+
+[1/1] [0%                          ] int8_cfg2.nsys-rep
+[1/1] [=16%                        ] int8_cfg2.nsys-rep
+[1/1] [=====29%                    ] int8_cfg2.nsys-rep
+[1/1] [========41%                 ] int8_cfg2.nsys-rep
+[1/1] [===========50%              ] int8_cfg2.nsys-rep
+[1/1] [==============61%           ] int8_cfg2.nsys-rep
+[1/1] [=================72%        ] int8_cfg2.nsys-rep
+[1/1] [==================76%       ] int8_cfg2.nsys-rep
+[1/1] [===================81%      ] int8_cfg2.nsys-rep
+[1/1] [===================82%      ] int8_cfg2.nsys-rep
+[1/1] [====================83%     ] int8_cfg2.nsys-rep
+[1/1] [========================100%] int8_cfg2.nsys-rep
+[1/1] [========================100%] int8_cfg2.nsys-rep
+[bench] 480p_33f_prof_baseline p0 s42 r0: pipeline 17.65s, DiT 14.41s
+[bench] 480p_33f_prof_baseline p0 s42 r0: pipeline 17.67s, DiT 14.59s
+[bench] results in ${RUN}/int8_cfg2_bench
+INFO 11-28 22:53:46 [runner_utils.py:30] Cleaned up resources.
+Generated:
+	${XDIT_WORK}/tmp/m9_nsys_20261128-220940/int8_cfg2.nsys-rep

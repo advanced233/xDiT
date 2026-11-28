@@ -1,0 +1,138 @@
+2026-11-28T22:24:14.240478+08:00 ['${ENV}/bin/python', 'benchmarks/wan22/analyze_nsys.py', 'tp2_bf16.1=${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_bf16.1.sqlite', '--top-k', '1', '--json-out', '${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_bf16.1_validation.json']
+# M9 Nsight Systems Kernel & Overlap Breakdown
+
+单位均为单次 DiT forward call 的中位数（ms）；CFG 串行（TP2）下单步耗时 = 2 × call，CFG 并行（CFG2）下单步耗时 = 1 × call。
+
+## 1. 按 Case / Expert / GPU 拆解（ms / DiT call）
+
+| Source | Case | Component | GPU | Calls | Wall | Busy | Idle | Compute | Comm | Overlap | Exposed Comm | Overlap % | GEMM BF16 | GEMM INT8 | Attn | Quant/Dequant | Elem/Norm | Other |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| tp2_bf16.1 | 480p_33f_prof_tp_m3 | transformer | 0 | 6 | 3264.4 | 3261.9 | 2.6 | 2127.0 | 1194.3 | 64.9 | 1135.3 | 5.4% | 1245.0 | 0.0 | 695.4 | 0.0 | 185.9 | 0.6 |
+| tp2_bf16.1 | 480p_33f_prof_tp_m3 | transformer | 1 | 6 | 3264.5 | 3261.8 | 2.7 | 2160.2 | 1157.0 | 53.7 | 1101.9 | 4.6% | 1265.4 | 0.0 | 707.6 | 0.0 | 186.1 | 0.6 |
+| tp2_bf16.1 | 480p_33f_prof_tp_m3 | transformer_2 | 0 | 2 | 3266.5 | 3263.9 | 2.6 | 2129.0 | 1201.4 | 66.6 | 1134.8 | 5.5% | 1246.4 | 0.0 | 695.9 | 0.0 | 186.2 | 0.6 |
+| tp2_bf16.1 | 480p_33f_prof_tp_m3 | transformer_2 | 1 | 2 | 3266.9 | 3264.2 | 2.7 | 2162.2 | 1156.9 | 55.0 | 1101.9 | 4.8% | 1267.2 | 0.0 | 708.4 | 0.0 | 186.1 | 0.6 |
+
+## 2. 各配置 Top-15 GPU Kernel（取 GPU 0 / 首卡 `transformer`）
+
+### tp2_bf16.1 / 480p_33f_prof_tp_m3 (`transformer`, GPU 0, 6 calls)
+
+| # | Category | ms / call | Calls | Kernel |
+|---:|---|---:|---:|---|
+| 1 | gemm_bf16 | 1244.96 | 2412 | `void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::P...` |
+
+
+2026-11-28T22:24:20.135945+08:00 ['${ENV}/bin/python', 'benchmarks/wan22/analyze_nsys.py', 'tp2_bf16.2=${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_bf16.2.sqlite', '--top-k', '1', '--json-out', '${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_bf16.2_validation.json']
+# M9 Nsight Systems Kernel & Overlap Breakdown
+
+单位均为单次 DiT forward call 的中位数（ms）；CFG 串行（TP2）下单步耗时 = 2 × call，CFG 并行（CFG2）下单步耗时 = 1 × call。
+
+## 1. 按 Case / Expert / GPU 拆解（ms / DiT call）
+
+| Source | Case | Component | GPU | Calls | Wall | Busy | Idle | Compute | Comm | Overlap | Exposed Comm | Overlap % | GEMM BF16 | GEMM INT8 | Attn | Quant/Dequant | Elem/Norm | Other |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| tp2_bf16.2 | 480p_33f_prof_tp_m4_c4 | transformer | 0 | 6 | 3207.6 | 3204.7 | 2.9 | 2342.8 | 1281.4 | 420.9 | 860.1 | 32.9% | 1436.0 | 0.0 | 702.5 | 0.0 | 203.8 | 0.6 |
+| tp2_bf16.2 | 480p_33f_prof_tp_m4_c4 | transformer | 1 | 6 | 3208.4 | 3205.4 | 3.0 | 2381.9 | 1233.2 | 409.4 | 823.6 | 33.3% | 1459.9 | 0.0 | 714.8 | 0.0 | 203.7 | 0.6 |
+| tp2_bf16.2 | 480p_33f_prof_tp_m4_c4 | transformer_2 | 0 | 2 | 3205.4 | 3202.5 | 2.9 | 2353.3 | 1276.8 | 427.6 | 849.2 | 33.5% | 1439.6 | 0.0 | 708.8 | 0.0 | 204.3 | 0.6 |
+| tp2_bf16.2 | 480p_33f_prof_tp_m4_c4 | transformer_2 | 1 | 2 | 3205.7 | 3202.6 | 3.1 | 2385.8 | 1225.8 | 408.9 | 816.9 | 33.4% | 1462.7 | 0.0 | 718.8 | 0.0 | 203.7 | 0.6 |
+
+## 2. 各配置 Top-15 GPU Kernel（取 GPU 0 / 首卡 `transformer`）
+
+### tp2_bf16.2 / 480p_33f_prof_tp_m4_c4 (`transformer`, GPU 0, 6 calls)
+
+| # | Category | ms / call | Calls | Kernel |
+|---:|---|---:|---:|---|
+| 1 | comm_nccl | 1216.88 | 2880 | `ncclDevKernel_AllReduce_Sum_bf16_RING_LL(ncclDevKernelArgsStorage<(unsigned long)4096>)` |
+
+
+2026-11-28T22:40:22.698754+08:00 ['${ENV}/bin/python', 'benchmarks/wan22/analyze_nsys.py', 'tp2_int8.1=${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_int8.1.sqlite', '--top-k', '1', '--json-out', '${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_int8.1_validation.json']
+# M9 Nsight Systems Kernel & Overlap Breakdown
+
+单位均为单次 DiT forward call 的中位数（ms）；CFG 串行（TP2）下单步耗时 = 2 × call，CFG 并行（CFG2）下单步耗时 = 1 × call。
+
+## 1. 按 Case / Expert / GPU 拆解（ms / DiT call）
+
+| Source | Case | Component | GPU | Calls | Wall | Busy | Idle | Compute | Comm | Overlap | Exposed Comm | Overlap % | GEMM BF16 | GEMM INT8 | Attn | Quant/Dequant | Elem/Norm | Other |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| tp2_int8.1 | 480p_33f_prof_tp_m3 | transformer | 0 | 6 | 2859.7 | 2856.9 | 2.8 | 1675.2 | 1219.4 | 34.5 | 1182.5 | 2.8% | 1.4 | 696.7 | 692.8 | 195.1 | 88.2 | 0.6 |
+| tp2_int8.1 | 480p_33f_prof_tp_m3 | transformer | 1 | 6 | 2860.5 | 2857.6 | 2.8 | 1682.1 | 1208.9 | 32.7 | 1175.5 | 2.7% | 1.4 | 699.6 | 696.8 | 195.4 | 88.2 | 0.6 |
+| tp2_int8.1 | 480p_33f_prof_tp_m3 | transformer_2 | 0 | 2 | 2860.5 | 2857.9 | 2.7 | 1667.4 | 1219.0 | 28.6 | 1190.5 | 2.3% | 1.4 | 693.0 | 689.0 | 195.0 | 88.4 | 0.6 |
+| tp2_int8.1 | 480p_33f_prof_tp_m3 | transformer_2 | 1 | 2 | 2860.8 | 2857.9 | 2.9 | 1685.0 | 1205.9 | 33.0 | 1172.9 | 2.7% | 1.4 | 700.4 | 699.1 | 195.3 | 88.3 | 0.6 |
+
+## 2. 各配置 Top-15 GPU Kernel（取 GPU 0 / 首卡 `transformer`）
+
+### tp2_int8.1 / 480p_33f_prof_tp_m3 (`transformer`, GPU 0, 6 calls)
+
+| # | Category | ms / call | Calls | Kernel |
+|---:|---|---:|---:|---|
+| 1 | comm_nccl | 1107.41 | 720 | `ncclDevKernel_AllReduce_Sum_bf16_RING_LL(ncclDevKernelArgsStorage<(unsigned long)4096>)` |
+
+
+2026-11-28T22:40:27.791030+08:00 ['${ENV}/bin/python', 'benchmarks/wan22/analyze_nsys.py', 'tp2_int8.2=${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_int8.2.sqlite', '--top-k', '1', '--json-out', '${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_int8.2_validation.json']
+# M9 Nsight Systems Kernel & Overlap Breakdown
+
+单位均为单次 DiT forward call 的中位数（ms）；CFG 串行（TP2）下单步耗时 = 2 × call，CFG 并行（CFG2）下单步耗时 = 1 × call。
+
+## 1. 按 Case / Expert / GPU 拆解（ms / DiT call）
+
+| Source | Case | Component | GPU | Calls | Wall | Busy | Idle | Compute | Comm | Overlap | Exposed Comm | Overlap % | GEMM BF16 | GEMM INT8 | Attn | Quant/Dequant | Elem/Norm | Other |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| tp2_int8.2 | 480p_33f_prof_tp_m4_c4 | transformer | 0 | 6 | 2748.8 | 2745.8 | 3.1 | 1856.5 | 1294.8 | 403.3 | 888.4 | 31.2% | 1.4 | 836.8 | 690.9 | 210.0 | 116.6 | 0.6 |
+| tp2_int8.2 | 480p_33f_prof_tp_m4_c4 | transformer | 1 | 6 | 2747.7 | 2744.4 | 3.2 | 1883.4 | 1265.4 | 404.5 | 859.3 | 32.0% | 1.4 | 849.4 | 704.6 | 211.1 | 116.8 | 0.6 |
+| tp2_int8.2 | 480p_33f_prof_tp_m4_c4 | transformer_2 | 0 | 2 | 2748.6 | 2745.6 | 3.0 | 1857.4 | 1294.0 | 405.8 | 888.2 | 31.4% | 1.4 | 837.2 | 691.1 | 210.6 | 116.5 | 0.6 |
+| tp2_int8.2 | 480p_33f_prof_tp_m4_c4 | transformer_2 | 1 | 2 | 2748.8 | 2745.6 | 3.2 | 1881.2 | 1269.0 | 404.6 | 864.4 | 31.9% | 1.4 | 847.4 | 705.3 | 209.6 | 116.8 | 0.6 |
+
+## 2. 各配置 Top-15 GPU Kernel（取 GPU 0 / 首卡 `transformer`）
+
+### tp2_int8.2 / 480p_33f_prof_tp_m4_c4 (`transformer`, GPU 0, 6 calls)
+
+| # | Category | ms / call | Calls | Kernel |
+|---:|---|---:|---:|---|
+| 1 | comm_nccl | 1225.99 | 2880 | `ncclDevKernel_AllReduce_Sum_bf16_RING_LL(ncclDevKernelArgsStorage<(unsigned long)4096>)` |
+
+
+2026-11-28T22:40:32.833988+08:00 ['${ENV}/bin/python', 'benchmarks/wan22/analyze_nsys.py', 'tp2_int8.3=${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_int8.3.sqlite', '--top-k', '1', '--json-out', '${XDIT_WORK}/tmp/m9_nsys_20261128-220940/tp2_int8.3_validation.json']
+# M9 Nsight Systems Kernel & Overlap Breakdown
+
+单位均为单次 DiT forward call 的中位数（ms）；CFG 串行（TP2）下单步耗时 = 2 × call，CFG 并行（CFG2）下单步耗时 = 1 × call。
+
+## 1. 按 Case / Expert / GPU 拆解（ms / DiT call）
+
+| Source | Case | Component | GPU | Calls | Wall | Busy | Idle | Compute | Comm | Overlap | Exposed Comm | Overlap % | GEMM BF16 | GEMM INT8 | Attn | Quant/Dequant | Elem/Norm | Other |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| tp2_int8.3 | 480p_33f_prof_tp_m4_c4_nomerge | transformer | 0 | 6 | 2745.0 | 2741.6 | 3.4 | 1885.7 | 1269.2 | 412.4 | 855.1 | 32.5% | 1.4 | 834.3 | 704.8 | 210.3 | 134.3 | 0.6 |
+| tp2_int8.3 | 480p_33f_prof_tp_m4_c4_nomerge | transformer | 1 | 6 | 2745.3 | 2741.7 | 3.5 | 1909.6 | 1241.9 | 411.6 | 832.0 | 33.2% | 1.4 | 846.9 | 714.8 | 211.2 | 134.3 | 0.6 |
+| tp2_int8.3 | 480p_33f_prof_tp_m4_c4_nomerge | transformer_2 | 0 | 2 | 2746.2 | 2742.9 | 3.3 | 1884.9 | 1264.1 | 406.1 | 858.0 | 32.1% | 1.4 | 833.9 | 705.0 | 209.7 | 134.3 | 0.6 |
+| tp2_int8.3 | 480p_33f_prof_tp_m4_c4_nomerge | transformer_2 | 1 | 2 | 2746.4 | 2742.9 | 3.5 | 1911.5 | 1246.9 | 415.4 | 831.4 | 33.3% | 1.4 | 848.1 | 715.9 | 211.3 | 134.3 | 0.6 |
+
+## 2. 各配置 Top-15 GPU Kernel（取 GPU 0 / 首卡 `transformer`）
+
+### tp2_int8.3 / 480p_33f_prof_tp_m4_c4_nomerge (`transformer`, GPU 0, 6 calls)
+
+| # | Category | ms / call | Calls | Kernel |
+|---:|---|---:|---:|---|
+| 1 | comm_nccl | 1212.13 | 2880 | `ncclDevKernel_AllReduce_Sum_bf16_RING_LL(ncclDevKernelArgsStorage<(unsigned long)4096>)` |
+
+
+2026-11-28T22:53:51.287078+08:00 ['${ENV}/bin/python', 'benchmarks/wan22/analyze_nsys.py', 'int8_cfg2=${XDIT_WORK}/tmp/m9_nsys_20261128-220940/int8_cfg2.sqlite', '--top-k', '1', '--json-out', '${XDIT_WORK}/tmp/m9_nsys_20261128-220940/int8_cfg2_validation.json']
+# M9 Nsight Systems Kernel & Overlap Breakdown
+
+单位均为单次 DiT forward call 的中位数（ms）；CFG 串行（TP2）下单步耗时 = 2 × call，CFG 并行（CFG2）下单步耗时 = 1 × call。
+
+## 1. 按 Case / Expert / GPU 拆解（ms / DiT call）
+
+| Source | Case | Component | GPU | Calls | Wall | Busy | Idle | Compute | Comm | Overlap | Exposed Comm | Overlap % | GEMM BF16 | GEMM INT8 | Attn | Quant/Dequant | Elem/Norm | Other |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| int8_cfg2 | 480p_33f_prof_baseline | transformer | 0 | 3 | 3595.2 | 3594.3 | 0.9 | 3594.3 | 0.0 | 0.0 | 0.0 | 0.0% | 1.5 | 1398.0 | 1606.4 | 415.1 | 172.8 | 0.6 |
+| int8_cfg2 | 480p_33f_prof_baseline | transformer | 1 | 3 | 3639.6 | 3638.6 | 0.9 | 3638.6 | 0.0 | 0.0 | 0.0 | 0.0% | 1.5 | 1417.7 | 1631.5 | 415.1 | 172.2 | 0.6 |
+| int8_cfg2 | 480p_33f_prof_baseline | transformer_2 | 0 | 1 | 3590.5 | 3589.6 | 0.9 | 3589.6 | 0.0 | 0.0 | 0.0 | 0.0% | 1.5 | 1394.6 | 1604.9 | 415.3 | 172.8 | 0.6 |
+| int8_cfg2 | 480p_33f_prof_baseline | transformer_2 | 1 | 1 | 3643.7 | 3642.8 | 0.9 | 3642.8 | 0.0 | 0.0 | 0.0 | 0.0% | 1.5 | 1419.3 | 1634.2 | 415.1 | 172.1 | 0.6 |
+
+## 2. 各配置 Top-15 GPU Kernel（取 GPU 0 / 首卡 `transformer`）
+
+### int8_cfg2 / 480p_33f_prof_baseline (`transformer`, GPU 0, 3 calls)
+
+| # | Category | ms / call | Calls | Kernel |
+|---:|---|---:|---:|---|
+| 1 | attention | 1456.00 | 240 | `void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<(int)128, (int)128, (int)32, (int)4,...` |
+
+
