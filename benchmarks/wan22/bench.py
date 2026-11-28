@@ -333,6 +333,24 @@ def _write_csv(path, rows):
         writer.writerows(rows)
 
 
+def _apply_case_tp_optimizations(model, case) -> bool:
+    merge_qk = case.get("tp_merge_qk_norm_allreduce")
+    overlap_chunks = case.get("tp_row_overlap_chunks")
+    if merge_qk is None and overlap_chunks is None:
+        return False
+    from xfuser.model_executor.models.transformers.wan_tp import set_wan_tp_optimizations
+
+    changed = False
+    for component in _components(model).values():
+        if set_wan_tp_optimizations(
+            component,
+            merge_qk_norm_allreduce=merge_qk,
+            row_overlap_chunks=overlap_chunks,
+        ):
+            changed = True
+    return changed
+
+
 def main():
     cli = _parse_args()
     output_dir = Path(cli.output_dir)
@@ -371,9 +389,15 @@ def main():
     records = []
     for case in config["cases"]:
         name = case["name"]
+        tp_changed = _apply_case_tp_optimizations(model, case)
         timer.enabled = False
+        warmup_runs = int(case["warmup"])
+        if tp_changed and getattr(model.config, "use_torch_compile", False) and warmup_runs == 0:
+            # Toggling M4 TP flags invalidates compiled block graphs; run one unmeasured
+            # warmup pass so Inductor recompilation is excluded from measured timings.
+            warmup_runs = 1
         warmup_args = runner.preprocess_args(_case_args(namespace, case, case["prompts"][0], config["seeds"][0]))
-        for _ in range(int(case["warmup"])):
+        for _ in range(warmup_runs):
             runner.run(warmup_args)
         timer.enabled = True
 
@@ -406,12 +430,16 @@ def main():
                         {"rank": rank, "memory": local_memory, "foreign_processes": local_foreign}
                     )
                     memory, foreign = _merge_rank_run_metrics(local_memory, local_foreign, gathered_run)
+                    case_tp_meta = {
+                        key: case[key] for key in ("tp_merge_qk_norm_allreduce", "tp_row_overlap_chunks") if key in case
+                    }
                     record = {
                         "case": name,
                         "prompt_index": prompt_index,
                         "seed": seed,
                         "repeat": repeat,
                         **{key: input_args.get(key) for key in CASE_KEYS},
+                        **case_tp_meta,
                         "pipeline_s": timings[-1],
                         "dit": {key: value for key, value in dit.items() if not key.endswith("_bytes")},
                         "memory": memory,

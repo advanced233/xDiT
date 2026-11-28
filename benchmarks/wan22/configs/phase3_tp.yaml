@@ -1,0 +1,60 @@
+# Phase 3 & 4 on 2xA6000 (M3, M4, M5): Wan2.2-T2V-A14B tensor parallelism and communication ablations.
+# Loads the checkpoint ONCE and sweeps M3 baseline -> M4a (merged Q/K norm stats AllReduce 7->5)
+# -> M4 full (chunked Row-parallel GEMM + async AllReduce overlap with 2 and 4 chunks), avoiding
+# redundant 14-minute disk reloads on slow storage.
+#
+# Examples (with NCCL_P2P_LEVEL=PHB on same-NUMA x16 GPUs):
+#   TP2 BF16 (M3 + M4 sweep, compile):
+#     torchrun --nproc_per_node=2 --master_port 29611 benchmarks/wan22/bench.py \
+#         --config benchmarks/wan22/configs/phase3_tp.yaml \
+#         --output-dir $R/tp2_bf16_compile --runner-arg use_torch_compile=true
+#   TP2 + INT8 (M5 + M4 sweep, compile):
+#     torchrun --nproc_per_node=2 --master_port 29612 benchmarks/wan22/bench.py \
+#         --config benchmarks/wan22/configs/phase3_tp.yaml \
+#         --output-dir $R/tp2_int8_compile --runner-arg gemm_quantization=int8 \
+#         --runner-arg use_torch_compile=true
+runner_args:
+  model: Wan2.2-T2V
+  attention_backend: SDPA_FLASH
+  tensor_parallel_degree: 2
+  guidance_scale: 4.0
+  guidance_scale_2: 3.0
+  flow_shift: 12
+prompts:
+  - A cute happy Corgi playing in park, sunset, featuring a steady and smooth perspective
+seeds: [42]
+repeats: 1
+warmup: 0
+cases:
+  - name: 480p_33f_tp_m3
+    height: 480
+    width: 832
+    num_frames: 33
+    num_inference_steps: 10
+    save_videos: none
+    tp_merge_qk_norm_allreduce: false
+    tp_row_overlap_chunks: 1
+  - name: 480p_33f_tp_m4_qk
+    height: 480
+    width: 832
+    num_frames: 33
+    num_inference_steps: 10
+    save_videos: none
+    tp_merge_qk_norm_allreduce: true
+    tp_row_overlap_chunks: 1
+  - name: 480p_33f_tp_m4_c2
+    height: 480
+    width: 832
+    num_frames: 33
+    num_inference_steps: 10
+    save_videos: none
+    tp_merge_qk_norm_allreduce: true
+    tp_row_overlap_chunks: 2
+  - name: 480p_33f_tp_m4_c4
+    height: 480
+    width: 832
+    num_frames: 33
+    num_inference_steps: 10
+    save_videos: none
+    tp_merge_qk_norm_allreduce: true
+    tp_row_overlap_chunks: 4

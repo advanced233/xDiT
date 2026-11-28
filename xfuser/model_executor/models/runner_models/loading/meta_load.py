@@ -1023,6 +1023,43 @@ class ModelLoader:
             quantize_fn=quantize_fn,
         )
 
+    def fill_transformer_tp(
+        self,
+        component,
+        name: str,
+        strategy: dict,
+        device: str,
+        *,
+        shard_block_fn,
+        group=None,
+        offload_to_cpu: bool = False,
+    ) -> None:
+        """Per-block rank0-disk-read + broadcast + in-place TP shard + optional per-block quantize.
+
+        Keeps transient VRAM bounded to one unsharded block and host RAM to a single block,
+        avoiding both GPU OOM during 2x-expert BF16 load and multi-rank swap thrashing.
+        """
+        from .shard import build_block_quantize_fn
+
+        local_rank = get_world_group().local_rank if group is not None else 0
+        quantize_fn = build_block_quantize_fn(
+            self,
+            name,
+            strategy.get("wrap_attrs", []),
+            local_rank,
+            component=component,
+        )
+        self._fill_blocks(
+            component,
+            name,
+            strategy,
+            device,
+            group=group,
+            quantize_fn=quantize_fn,
+            shard_block_fn=shard_block_fn,
+            offload_to_cpu=offload_to_cpu,
+        )
+
     def _fill_blocks(
         self,
         component,
@@ -1032,8 +1069,10 @@ class ModelLoader:
         *,
         group,
         quantize_fn,
+        shard_block_fn=None,
+        offload_to_cpu: bool = False,
     ) -> None:
-        """Materialize, fill, and quantize blocks through one transport."""
+        """Materialize, fill, optionally TP-shard, and quantize blocks through one transport."""
 
         wrap_attrs = strategy.get("wrap_attrs", [])
         fill_block, finalize = self.build_blockwise_disk_loaders(
@@ -1057,18 +1096,36 @@ class ModelLoader:
             block.to_empty(device=device, recurse=True)
             _restore_nonpersistent_buffers(nonpersistent_buffers)
             fill_block(block, i)
+            if shard_block_fn is not None:
+                if group is None:
+                    shard_block_fn(block, i)
+                else:
+                    _collective_build_call(
+                        group,
+                        lambda b=block, idx=i: shard_block_fn(b, idx),
+                        context=f"TP-sharding transformer block {i}",
+                    )
             if quantize_fn is not None:
                 if group is None:
                     quantize_fn(block, i)
                 else:
+                    quant_ctx = (
+                        f"quantizing TP transformer block {i}"
+                        if shard_block_fn is not None
+                        else f"quantizing replicated transformer block {i}"
+                    )
                     _collective_build_call(
                         group,
-                        lambda: quantize_fn(block, i),
-                        context=f"quantizing replicated transformer block {i}",
+                        lambda b=block, idx=i: quantize_fn(b, idx),
+                        context=quant_ctx,
                     )
+            if offload_to_cpu:
+                block.to("cpu")
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
         finalize(component)
+        if offload_to_cpu:
+            component.to("cpu")
 
     def _fill_te_replicated(self, component, device, world, set_module_tensor_to_device) -> None:
         """Materialize peer meta to real-empty on device, then broadcast every param and buffer from
@@ -1716,7 +1773,7 @@ class _BlockwiseDiskFiller:
             return
         device_group = getattr(self.group, "device_group", None)
         manager = getattr(torch.distributed, "_coalescing_manager", None)
-        if manager is None or device_group is None:
+        if manager is None or device_group is None or torch.device(self.device).type == "cpu":
             for tensor in tensors:
                 self.group.broadcast(tensor, src=src)
             return

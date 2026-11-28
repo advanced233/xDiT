@@ -641,6 +641,7 @@ class xFuserWan21T2VModel(xFuserWanModel):
         ulysses_degree=True,
         ring_degree=True,
         fully_shard_degree=True,
+        tensor_parallel_degree=True,
         use_cfg_parallel=True,
         use_fp8_gemms=True,
         use_fp4_gemms=True,
@@ -703,16 +704,143 @@ class xFuserWan21T2VModel(xFuserWanModel):
         super()._post_load_and_state_initialization(input_args)
         self.pipe.scheduler.config.flow_shift = input_args["flow_shift"]
 
+    def _prefer_blockwise_compile(self) -> bool:
+        return self.config.tensor_parallel_degree > 1
+
+    def _uses_tp_meta_load(self) -> bool:
+        from xfuser.core.distributed.parallel_state import get_world_group
+
+        if self.config.tensor_parallel_degree <= 1 or self.config.fully_shard_degree > 1:
+            return False
+        if not (torch.distributed.is_available() and torch.distributed.is_initialized()):
+            return False
+        if get_world_group().world_size <= 1:
+            return False
+        return bool(self.loader.load_declaration.routes & LoadRoute.STANDARD_COLLECTIVES)
+
+    def _load_wan_transformer(self, wrapper_cls, *, subfolder: str = "transformer", init_kwargs: dict):
+        if not self._uses_tp_meta_load():
+            kwargs = {"init_kwargs": init_kwargs}
+            if subfolder != "transformer":
+                kwargs["subfolder"] = subfolder
+            return self.loader.load_transformer(wrapper_cls, **kwargs)
+        from xfuser.model_executor.models.runner_models.loading.blockwise_ownership import (
+            blockwise_transformer_descriptor,
+            record_blockwise_ownership,
+        )
+
+        request = self.loader.checkpoint_request(subfolder)
+        adapter, targets = self.loader.transformer_quantization_adapter(subfolder)
+        targets = tuple(targets)
+        strategy = self.settings.fsdp_strategy.get(subfolder, {})
+        wrap_attrs = tuple(strategy.get("wrap_attrs", ()))
+        if adapter is not None:
+            record_blockwise_ownership(
+                self.loader.quantization_ledger,
+                adapter,
+                subfolder,
+                targets,
+                wrap_attrs,
+                blockwise_transformer_descriptor(adapter, subfolder, targets, wrap_attrs),
+            )
+        return self.loader.build_meta_transformer(wrapper_cls, request, init_kwargs)
+
+    def _plan_wan_text_encoders(self):
+        te_kwargs, te_quant = self.loader.plan_text_encoders()
+        if self._uses_tp_meta_load() and not te_kwargs:
+            te_kwargs, te_quant = self.loader.meta_te_kwargs_replicated(te_quant)
+        return te_kwargs, te_quant
+
+    def _materialize_tensor_parallel(self, local_rank: int, offload_requested: bool) -> None:
+        from xfuser.core.distributed.parallel_state import (
+            get_tensor_model_parallel_rank,
+            get_tensor_model_parallel_world_size,
+            get_tp_group,
+            get_world_group,
+        )
+        from xfuser.core.utils.checkpoint_io import host_mem_gb
+        from xfuser.model_executor.models.transformers.wan_tp import (
+            apply_wan_tensor_parallel,
+            shard_wan_block_for_tp,
+        )
+
+        tp_size = get_tensor_model_parallel_world_size()
+        if tp_size <= 1:
+            return
+        tp_rank = get_tensor_model_parallel_rank()
+        tp_group = get_tp_group()
+        merge_qk = bool(getattr(self.config, "tp_merge_qk_norm_allreduce", False))
+        overlap_chunks = int(getattr(self.config, "tp_row_overlap_chunks", 1))
+        world = get_world_group()
+        device = f"cuda:{local_rank}" if torch.cuda.is_available() else "cpu"
+
+        def shard_block(block, _idx):
+            shard_wan_block_for_tp(
+                block,
+                tp_rank=tp_rank,
+                tp_size=tp_size,
+                tp_group=tp_group,
+                merge_qk_norm_allreduce=merge_qk,
+                row_overlap_chunks=overlap_chunks,
+            )
+
+        for attr_name in self.settings.transformer_attr_names:
+            component = getattr(self.pipe, attr_name, None)
+            if component is None:
+                continue
+            if any(p.is_meta for p in component.parameters()):
+                self.loader.fill_transformer_tp(
+                    component,
+                    attr_name,
+                    self.settings.fsdp_strategy[attr_name],
+                    device,
+                    shard_block_fn=shard_block,
+                    group=world if world.world_size > 1 else None,
+                    offload_to_cpu=offload_requested,
+                )
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                vram_gb = torch.cuda.memory_allocated() / 1e9 if torch.cuda.is_available() else 0.0
+                log(
+                    f"TP-sharded and filled {attr_name} (tp={tp_size}). "
+                    f"host {host_mem_gb()} GB, VRAM {vram_gb:.2f}GB"
+                )
+            else:
+                apply_wan_tensor_parallel(
+                    component,
+                    tp_rank=tp_rank,
+                    tp_size=tp_size,
+                    tp_group=tp_group,
+                    merge_qk_norm_allreduce=merge_qk,
+                    row_overlap_chunks=overlap_chunks,
+                )
+
+        text_encoder = getattr(self.pipe, "text_encoder", None)
+        if text_encoder is not None and world.world_size > 1:
+            if not self.loader._all_ranks_loaded_real(text_encoder, world, device):
+                from diffusers.models.model_loading_utils import set_module_tensor_to_device
+
+                self.loader._fill_te_replicated(text_encoder, device, world, set_module_tensor_to_device)
+                if offload_requested:
+                    text_encoder.to("cpu")
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                vram_gb = torch.cuda.memory_allocated() / 1e9 if torch.cuda.is_available() else 0.0
+                log(
+                    f"Broadcast-filled text_encoder for TP (tp={tp_size}). "
+                    f"host {host_mem_gb()} GB, VRAM {vram_gb:.2f}GB"
+                )
+
     def _load_model(self) -> DiffusionPipeline:
         from xfuser.model_executor.models.transformers.transformer_wan import (
             xFuserWanTransformer3DWrapper,
         )
 
-        transformer = self.loader.load_transformer(
+        transformer = self._load_wan_transformer(
             xFuserWanTransformer3DWrapper,
             init_kwargs={"attention_kwargs": _build_attention_kwargs(self.config)},
         )
-        te_kwargs, te_quant = self.loader.plan_text_encoders()
+        te_kwargs, te_quant = self._plan_wan_text_encoders()
         pipe = xFuserWanPipeline.from_pretrained(
             pretrained_model_name_or_path=self.settings.model_name,
             torch_dtype=torch.bfloat16,
@@ -866,11 +994,11 @@ class xFuserWan22T2VModel(xFuserWan21T2VModel):
         )
 
         attn_kwargs = {"attention_kwargs": _build_attention_kwargs(self.config)}
-        transformer = self.loader.load_transformer(xFuserWanTransformer3DWrapper, init_kwargs=attn_kwargs)
-        transformer_2 = self.loader.load_transformer(
+        transformer = self._load_wan_transformer(xFuserWanTransformer3DWrapper, init_kwargs=attn_kwargs)
+        transformer_2 = self._load_wan_transformer(
             xFuserWanTransformer3DWrapper, subfolder="transformer_2", init_kwargs=attn_kwargs
         )
-        te_kwargs, te_quant = self.loader.plan_text_encoders()
+        te_kwargs, te_quant = self._plan_wan_text_encoders()
         pipe = xFuserWanPipeline.from_pretrained(
             pretrained_model_name_or_path=self.settings.model_name,
             torch_dtype=torch.bfloat16,

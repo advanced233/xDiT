@@ -75,6 +75,9 @@ def place_pipeline_components(loader) -> None:
     if loader.replicated_broadcast_load():
         loader.broadcast_fill_replicated(offload_requested)
 
+    if getattr(model.config, "tensor_parallel_degree", 1) > 1 and hasattr(model, "_materialize_tensor_parallel"):
+        model._materialize_tensor_parallel(local_rank, offload_requested)
+
     adapter = loader.backends.fp8
     if adapter is not None and adapter.converts_before_device_move:
         _convert_fp8_on_host(loader, adapter, local_rank, offload_requested)

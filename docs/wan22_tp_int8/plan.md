@@ -91,7 +91,10 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 > - NCCL 默认走的是 SHM（经主机内存中转），关掉 P2P 后带宽也不变。原因是 NCCL 在 Intel CPU 上默认只在 PXB 以内用 P2P，而 0、2 号卡之间要经过 CPU 根复合体。
 > - 2 号卡的链路只有 Gen4 x8。0↔2 的裸 P2P 拷贝是 11.3 / 13.2 GB/s；锁页内存↔0 号卡是 23.6 / 20.8 GB/s。
 > - 0、2 号卡加 `NCCL_P2P_LEVEL=PHB` 后改走 P2P（CUMEM），1 GiB 下 all_reduce 9.3 GB/s、all_to_all 9.8 GB/s，比默认的 SHM 高约 30%，约为这对卡裸 P2P 拷贝的 75～80%。
-> - 还没测：两张 x16 卡之间加 `NCCL_P2P_LEVEL=PHB` 时的 NCCL 带宽。TP2 值不值得做，取决于这个数：按第 3.5 节的粗估，12 GB/s 时 TP2 约 1.1×，20 GB/s 时约 1.3×。
+> - **x16 卡对实测（GPU 6 / 7，NUMA 1，均为 Gen4 x16，`output/a6000/20261128-145257/`）**：
+>   - 默认（SHM）：1 GiB 下 all_reduce 15.2 GB/s、all_to_all 13.6 GB/s。
+>   - 加 `NCCL_P2P_LEVEL=PHB`（改走 `P2P/CUMEM`）：1 GiB 下 **all_reduce 16.5 GB/s、all_to_all 17.0 GB/s**；裸拷贝 GPU 6↔7 达 22.7 / 22.6 GB/s（锁页内存↔GPU 6 达 25.2 / 26.3 GB/s）。
+>   - 后续 2×A6000 实验统一使用同 NUMA x16 卡对并启用 `NCCL_P2P_LEVEL=PHB`。按 16.5 GB/s 重算，33 帧每步 TP2 通信从 4.9 s 降到约 2.1 s，TP2 具备约 1.25～1.3× 实打实加速空间（叠加 M4 重叠后更高）。
 
 ### 3.4 计算时间（A6000 按实效 100 TFLOPS、A100 按实效 200 TFLOPS 估算）
 
@@ -101,18 +104,19 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 | 480p，81 帧 | 1.68 PFLOP | ~11 min | ~22 min |
 | 720p，81 帧 | 6.52 PFLOP | ~44 min | ~87 min |
 
-按 boundary 0.875、shift 12、40 步计算，高噪声专家约跑 26 步，低噪声专家约 14 步。单卡模型级 offload 时，一次生成只切换专家约 2 次。所以"双专家常驻"本身省下的只是切换耗时，量级是秒。
+按 boundary 0.875、shift 12、40 步计算，高噪声专家约跑 26 步，低噪声专家约 14 步。单卡模型级 offload 时，一次生成只切换专家约 2 次。此前粗估"切换耗时量级是秒"，但 **A6000 实测推翻了这一估计**：diffusers `enable_model_cpu_offload` 走非锁页内存逐参数搬运，单次搬入/切换耗时 **34.8 s / 37.8 s**（两次合计 **72.6 s**），加上 T5/VAE offload，10 步端到端高达 271.0 s（`output/a6000/20261128-161653/single_bf16_offload/`），双专家常驻的实际收益远大于预期。
 
 ### 3.5 由此得到的预期
 
-- 2 卡 BF16 下，CFG2 大概率最快，显存问题交给 FSDP2 或 INT8 解决。TP2 的通信在关键路径上。按第 3.3 节实测的 7 GB/s 粗估（33 帧，每步）：
-  - 单卡：计算约 9～10 s，其中 Linear 5.3 s、注意力 2.8 s，其余逐元素算子在 A6000 上尚未实测。
-  - TP2：计算减半，约 5.5 s，但逐元素算子不切分；再加上约 4.9 s 通信，合计约 10 s，和单卡差不多，甚至更慢。
-  - CFG2：约 2×；INT8 + CFG2：约 2.4×。
-  - 所以在这台机器上，TP 的价值主要是显存：双专家 BF16 每卡 28.6 GB，不需要 FSDP 或 offload。要让 TP2 有加速，只能压缩通信（M4）。
+- 2 卡实测与预期对照（2×A6000 GPU 6/7，x16 + `NCCL_P2P_LEVEL=PHB`，`SDPA_FLASH`，480p / 33 帧）：
+  - 单卡 BF16 offload（eager）：稳态单步 **10.50 s**（10 步端到端 271.0 s，含 72.6 s 专家切换）；单卡 INT8 + compile：**7.30 s**（常驻 38.0 GiB / 峰值 42.3 GiB，双专家常驻）。
+  - CFG2（M1 实测）：`INT8 + CFG2` **3.66 s/步**（相对单卡 INT8 达到 **1.99×** 线性加速，端到端 39.8 s / 1.98×）；`FSDP2 + CFG2 (BF16)` **4.84 s/步**（相对单卡 BF16 offload **2.17×**，每卡常驻仅 27.7 GiB / 峰值 32.4 GiB）。
+  - `FSDP2 + Ulysses2 (BF16)`：**6.55 s/步**（比 `FSDP2 + CFG2` 慢 1.70 s，因每步两次前向导致 FSDP weight all-gather 翻倍至 28.6 GB/步并与 Ulysses 11.6 GB/步争抢 PCIe）。
+  - `FSDP2 + INT8` 已实测不可用（`Int8Tensor` 缺少 `fsdp_pre_all_gather` / `fsdp_post_all_gather`），因此 **TP2 + INT8（M5）** 是 2 卡下唯一能同时切分权重并保留 INT8 的方案。
+  - TP2（按 x16 PHB 16.5 GB/s 预估）：单步计算减半至 ~5.3 s + 通信 ~2.1 s ≈ ~7.4 s（较单卡 BF16 加速约 1.3×，叠加 M4 通信重叠与 M5 INT8 后进一步提速）。
 - INT8 W8A8：实测 33 帧端到端 1.17×（torchao + compile），见第 3.2 节的实测说明。把量化开销全部融合进 GEMM（M6）最多到约 1.25×。A100 上 SAGE 的单核只比 CUDNN 快 1.25×，远低于表中假设的 1.7×；叠加后推算约 1.27×（M7，无需改代码，runbook 第 6 节）。
-- TP × INT8：INT8 只缩短计算、不缩短通信。单卡只有 1.17×，TP2 上叠加 INT8 预计只剩约 1.1×。
-- A6000 单层实测（`output/a6000/20261027-140300/int8_linear.json`）：torchao + compile 是 BF16 的 1.42～1.62×，cuBLAS INT8 TN 是 1.77～1.85×，都比 A100（1.32～1.41× / 1.49～1.72×）高。另外，INT8 让一张 48 GB 的 A6000 也能放下双专家：A100 上实测常驻 38.0 GiB、峰值 42.3 GiB。
+- TP × INT8：INT8 只缩短计算、不缩短通信。单卡 A6000 上 INT8 收益高于 A100，TP2 上叠加 INT8 同时将每卡双专家常驻显存从 ~38 GiB 降到 ~25 GiB（含 T5）。
+- A6000 单层实测（`output/a6000/20261027-140300/int8_linear.json`）：torchao + compile 是 BF16 的 1.42～1.62×，cuBLAS INT8 TN 是 1.77～1.85×，都比 A100（1.32～1.41× / 1.49～1.72×）高。另外，INT8 让一张 48 GB 的 A6000 也能放下双专家：A6000 实测常驻 38.0 GiB、峰值 42.3 GiB。
 
 ## 4. 实现内容
 
@@ -157,6 +161,13 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
   - 数值一致性由下面的 Gloo 测试保证（CFG2 与单进程只差一次 all_gather），不另外在 GPU 上跑对照。
   - 速度取 M8 表里 FSDP2 + CFG2 那一行，预期 DiT 加速接近 2×。
 - 测试：在 `tests/integration/cpu/` 用随机初始化的小 Wan 配置跑 Gloo 2 进程，验证 CFG2 与单进程的噪声预测一致、专家切换的步数一致。
+
+> **状态：已完成并实测（commit `dc3d412`，A6000 结果在 `output/a6000/20261128-161653/`）**
+> - 新增 `xfuser/model_executor/pipelines/pipeline_wan.py`（`xFuserWanPipeline`），`Wan2.1-T2V` 与 `Wan2.2-T2V` 声明 `use_cfg_parallel=True`；支持按 rank 编码 prompt（不销毁 `text_encoder` 以兼容多 prompt 复用）和 `boundary_ratio` 双专家切换。
+> - Gloo 2 进程测试在 `tests/integration/cpu/model_executor/pipelines/test_wan_cfg_parallel.py`（fp32 潜变量误差 `< 1e-5`、专家切换步数一致）。
+> - 2×A6000（GPU 6/7，x16 + `NCCL_P2P_LEVEL=PHB`，`SDPA_FLASH`，480p / 33 帧 / 10 步）：
+>   - `INT8 + CFG2 (compile)`：**3.66 s / 3.68 s 每步**（相对单卡 INT8 7.30 s 达到 **1.99×** 线性加速，10 步端到端 39.76 s / 1.98×）。
+>   - `FSDP2 + CFG2 (BF16, compile)`（配 `--memory_efficient_sharding`）：**4.84 s / 4.86 s 每步**，每卡常驻 27.74 GiB / 峰值 32.38 GiB。
 
 ### M2 单卡 INT8 接入与专家敏感度（A100）
 
@@ -250,6 +261,12 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 - `tests/integration/accelerator/`：BF16 版本，标记 `nvidia`、`multi_gpu`。
 - 不单独做完整模型的冒烟：M8 表里 TP2 那一行就是第一次完整运行，命令和结果记在那里。
 
+> **状态（M3）：代码与 CPU Gloo 测试已实现（分支 `xdit-gemini`），待 2×A6000 实测。**
+> - 新增 `xfuser/model_executor/models/transformers/wan_tp.py`：`TPRMSNorm`（fp32 本地平方和 AllReduce，与 `nn.RMSNorm` 在 BF16 下位级一致）、`TPRowParallelLinear`（包裹标准 `nn.Linear`，rank 0 保留原 bias、其他 rank 保留同形全零 bias 以保证 `torch.compile` 下所有 rank 的 SPMD 计算图完全一致，同时仅累加一次 bias），以及 Column/Row 分片和 `head_perm` / `heads` 更新。
+> - `xfuser/model_executor/models/transformers/transformer_wan.py`：TP 下自动绕开 FlyDSL 本地融合路径，改走跨 rank 归约路径。
+> - **分片时机与防加载 OOM / Swap**：`xFuserWan21T2VModel` 与 `xFuserWan22T2VModel` 声明 `tensor_parallel_degree=True`；`tensor_parallel_degree > 1` 时在 meta 上建图，由 `ModelLoader.fill_transformer_tp` 在 `place_pipeline_components` 中（`pipe.to(cuda)` 之前）逐 block 从 rank 0 读盘广播 → 原地 TP 分片 → 按需原地 INT8 量化，`text_encoder` 同步走 rank 0 广播加载。瞬时显存仅多 1 个未切分 block（~0.7 GB），主机内存仅 1× 读盘，避免 48 GB 显存 OOM 和宿主机 Swap 颠簸。
+> - 测试：`tests/unit/model_executor/models/transformers/test_wan_tp.py`、`tests/integration/cpu/model_executor/models/test_wan_tensor_parallel.py`（Gloo 2 进程 fp32 `< 1e-5` 覆盖单/双专家、`torch.compile` 与 safetensors blockwise 流式加载）、`tests/integration/accelerator/model_executor/test_wan_tensor_parallel_gpu.py`（2 卡 BF16 + INT8，待 A6000 运行）。
+
 ### M4 TP 通信优化
 
 - **合并统计量归约**：Q 和 K 的平方和拼接成一个张量后做一次 AllReduce，每个 block 的 AllReduce 次数从 7 降到 5。cross-attention 的 Q 是 [L]、K 是 [512]，同样可以拼接。
@@ -259,6 +276,10 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
   - 用 M8 的 TP2 配置，优化开关前后各跑一次，比较单步 DiT 时间。
   - 输出与 M3 一致：合并归约应逐元素一致；分块重叠后误差在 BF16 舍入范围内。
 - 测试：在 M3 的 Gloo 测试上增加优化开关，断言开关前后输出一致。
+
+> **状态（M4）：代码与 Gloo 一致性测试已实现，待 2×A6000 消融实测。**
+> - 新增 `--tp_merge_qk_norm_allreduce`（`tp_qk_rms_norm` 沿序列维拼接 Q/K 平方和做单次 AllReduce，每 block 7→5 次）与 `--tp_row_overlap_chunks`（`TPRowParallelLinear` 基于 `torch.distributed._functional_collectives.all_reduce` 做分块异步 AllReduce，兼容 eager 与 `torch.compile(fullgraph=True)`）。
+> - `benchmarks/wan22/bench.py` 与 `benchmarks/wan22/configs/phase3_tp.yaml` 支持单次加载模型后在进程内直接切换 M3 / M4a / M4(c=2) / M4(c=4) 消融，避免慢盘重复加载。
 
 ### M5 INT8 × TP
 
@@ -271,6 +292,9 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
   - 画质不另外测：TP 的数值一致性由测试保证，TP2 + INT8 的画质等同于阶段 1 的单卡 INT8。
   - 速度取 M8 表里 TP2 + INT8 那一行，与 TP2 BF16 之比对照第 3.5 节的约 1.28×；nsys 留到 M9 统一做一次。
 - 测试：在 Gloo 测试中加入 INT8 路径。如果 CPU 上 torchao int8 不可用，就放进 accelerator 测试。
+
+> **状态（M5）：代码与 2 卡 GPU 测试已就绪，待 2×A6000 实测。**
+> - 由于 `fill_transformer_tp` 逐 block 先 TP 分片再调用 `quantize_fn`（且 `TPRowParallelLinear` 内部保持标准 `nn.Linear` 子模块），`--tensor_parallel_degree 2 --gemm_quantization int8 --use_torch_compile` 自动实现"先分片再 INT8 量化"，并由 `tests/integration/accelerator/model_executor/test_wan_tensor_parallel_gpu.py` 验证。
 
 ### M6 融合 INT8 kernel（Triton）
 
@@ -310,6 +334,20 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 - 按需：Ring2、81 帧、720p 等，只有在要解释某个结果时才补。
 - 报告中写明硬件拓扑（NVLink 或 PCIe，P2P 是否可用）。
 - 预期结论要如实写，即使 TP2 不是最快的配置。TP 的适用场景包括：去掉 CFG 的蒸馏模型（例如 `Wan2.2-Distilled-I2V` 声明了 `use_cfg_parallel=False`，见 `runner_models/wan.py:458`），以及 4 卡以上需要和 CFG / SP 组合的情况。
+
+> **阶段 2 已测基线（2×A6000 GPU 6/7，NUMA 1，Gen4 x16 + `NCCL_P2P_LEVEL=PHB`，`SDPA_FLASH`，480p / 33 帧 / 10 步，`output/a6000/20261128-145257/` & `20261128-161653/`）**：
+>
+> | 配置 | 卡数 | 高 / 低噪声单步 (ms) | 10 步 pipeline (s) | 每卡常驻 / 峰值显存 (GiB) | 备注 |
+> |---|---:|---:|---:|---:|---|
+> | 单卡 BF16 offload（eager） | 1 | 10496 / 10496 | 271.02 | 0 / 28.28 | 两次专家搬入/切换耗时 34.8 s + 37.8 s = 72.6 s |
+> | 单卡 INT8 + compile | 1 | 7295 / 7306 | 78.67 | 38.03 / 42.33 | 48 GB 单卡双专家常驻 |
+> | FSDP2 + Ulysses2（BF16, compile） | 2 | 6546 / 6574 | 70.29 | 27.74 / 32.38 | `--memory_efficient_sharding` 将加载从 42.5 min 降至 12.4 min |
+> | FSDP2 + CFG2（BF16, compile） | 2 | 4844 / 4856 | 52.35 | 27.74 / 32.38 | BF16 最快，每卡峰值仅 32.4 GiB |
+> | Ulysses2 + INT8（compile） | 2 | 4390 / 4396 | 79.79 | 38.03 / 42.32 | 相对单卡 INT8 1.66×，慢于 CFG2 的 0.73 s 吻合 11.6 GB / 17.0 GB/s |
+> | INT8 + CFG2（compile） | 2 | 3659 / 3679 | 39.76 | 38.03 / 42.31 | 相对单卡 INT8 1.99× 线性加速，端到端 1.98× |
+> | FSDP2 + Ulysses2 + INT8 | 2 | — | — | — | 不可用：torchao `Int8Tensor` 缺少 FSDP2 all-gather hook |
+> | TP2（BF16，M3/M4） | 2 | 待测 | 待测 | 待测 | 阶段 3 |
+> | TP2 + INT8（M5） | 2 | 待测 | 待测 | 待测 | 阶段 4（唯一能同时切分权重+INT8 的 2 卡方案） |
 
 ### M9 性能分析
 

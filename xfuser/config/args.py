@@ -197,6 +197,8 @@ class xFuserArgs:
     tensor_parallel_degree: int = 1
     text_encoder_tp_degree: int = 1
     split_scheme: Optional[str] = "row"
+    tp_merge_qk_norm_allreduce: bool = False
+    tp_row_overlap_chunks: int = 1
     # ray arguments
     use_ray: bool = False
     ray_world_size: int = 1
@@ -620,6 +622,18 @@ class xFuserArgs:
             help="Split scheme for tensor parallel.",
         )
         parallel_group.add_argument(
+            "--tp_merge_qk_norm_allreduce",
+            action="store_true",
+            default=False,
+            help="Merge Q and K QK-RMSNorm statistics into a single AllReduce per attention layer under tensor parallelism.",
+        )
+        parallel_group.add_argument(
+            "--tp_row_overlap_chunks",
+            type=int,
+            default=1,
+            help="Number of sequence chunks used to overlap Row-parallel GEMM with async AllReduce under tensor parallelism (1 disables chunking).",
+        )
+        parallel_group.add_argument(
             "--vae_parallel_size",
             type=int,
             default=0,
@@ -873,6 +887,18 @@ class xFuserArgs:
             type=int,
             default=1,
             help="Tensor parallel degree.",
+        )
+        parser.add_argument(
+            "--tp_merge_qk_norm_allreduce",
+            action="store_true",
+            default=False,
+            help="Merge Q and K QK-RMSNorm statistics into a single AllReduce per attention layer under tensor parallelism.",
+        )
+        parser.add_argument(
+            "--tp_row_overlap_chunks",
+            type=int,
+            default=1,
+            help="Number of sequence chunks used to overlap Row-parallel GEMM with async AllReduce under tensor parallelism (1 disables chunking).",
         )
         parser.add_argument(
             "--text_encoder_tp_degree",
@@ -1584,6 +1610,8 @@ class xFuserArgs:
                 tp_degree=self.tensor_parallel_degree,
                 split_scheme=self.split_scheme,
                 dit_parallel_size=self.dit_parallel_size,
+                merge_qk_norm_allreduce=self.tp_merge_qk_norm_allreduce,
+                row_overlap_chunks=self.tp_row_overlap_chunks,
             ),
             pp_config=PipeFusionParallelConfig(
                 pp_degree=self.pipefusion_parallel_degree,
@@ -1593,6 +1621,7 @@ class xFuserArgs:
             ),
             fs_config=FullyShardConfig(
                 fs_degree=self.fully_shard_degree,
+                tp_degree=self.tensor_parallel_degree,
                 dit_parallel_size=self.dit_parallel_size,
             ),
             vae_config=VaeParallelConfig(

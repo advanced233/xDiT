@@ -161,10 +161,13 @@ class TensorParallelConfig:
     tp_degree: int = 1
     split_scheme: Optional[str] = "row"
     dit_parallel_size: int = 1
+    merge_qk_norm_allreduce: bool = False
+    row_overlap_chunks: int = 1
 
     def __post_init__(self):
         assert self.tp_degree >= 1, "tp_degree must be greater than or equal to 1"
         assert self.tp_degree <= self.dit_parallel_size, "tp_degree must be less than or equal to dit_parallel_size"
+        assert self.row_overlap_chunks >= 1, "row_overlap_chunks must be greater than or equal to 1"
 
 
 @dataclass

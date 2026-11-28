@@ -25,6 +25,10 @@ from xfuser.model_executor.layers.fused_qk_norm_rope_wan_flydsl import (
     fused_qk_norm_rope,
     _HAS_FLYDSL,
 )
+from xfuser.model_executor.models.transformers.wan_tp import (
+    TPRMSNorm,
+    tp_qk_rms_norm,
+)
 
 env_info = PACKAGES_CHECKER.get_packages_info()
 HAS_LONG_CTX_ATTN = env_info["has_long_ctx_attn"]
@@ -48,6 +52,7 @@ class xFuserWanAttnProcessor(WanAttnProcessor):
         # (SSTA / sparge) to receive layout info like `thw`. Cross-attention and
         # the I2V image-context sub-call below are dense, so they don't read it.
         self.attention_kwargs = attention_kwargs
+        self.tp_merge_qk_norm_allreduce = False
 
     def _get_qkv_projections(
         self, attn: "WanAttention", hidden_states: torch.Tensor, encoder_hidden_states: torch.Tensor
@@ -110,7 +115,7 @@ class xFuserWanAttnProcessor(WanAttnProcessor):
         # automatically when importable (no env flag, no Triton path); the entry
         # self-falls-back to the diffusers reference for out-of-envelope shapes.
         # value carries no norm/rope -- it just needs the head split.
-        if _HAS_FLYDSL and rotary_emb is not None:
+        if _HAS_FLYDSL and rotary_emb is not None and not isinstance(attn.norm_q, TPRMSNorm):
             query, key = fused_qk_norm_rope(
                 query, key, attn.norm_q, attn.norm_k, rotary_emb[0], rotary_emb[1], attn.heads
             )
@@ -165,8 +170,11 @@ class xFuserWanAttnProcessor(WanAttnProcessor):
         value: torch.Tensor,
         rotary_emb: Optional[tuple[torch.Tensor, torch.Tensor]],
     ):
-        query = attn.norm_q(query)
-        key = attn.norm_k(key)
+        if isinstance(attn.norm_q, TPRMSNorm) and isinstance(attn.norm_k, TPRMSNorm) and self.tp_merge_qk_norm_allreduce:
+            query, key = tp_qk_rms_norm(query, key, attn.norm_q, attn.norm_k, merge_allreduce=True)
+        else:
+            query = attn.norm_q(query)
+            key = attn.norm_k(key)
 
         query = query.unflatten(2, (attn.heads, -1))
         key = key.unflatten(2, (attn.heads, -1))
