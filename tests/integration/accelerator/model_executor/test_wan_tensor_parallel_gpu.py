@@ -31,7 +31,7 @@ _TINY_GPU_CONFIG = dict(
     num_layers=2,
     cross_attn_norm=True,
     qk_norm="rms_norm_across_heads",
-    rope_max_seq_len=64,
+    rope_max_seq_len=128,
 )
 
 
@@ -51,10 +51,10 @@ def _build_tiny_bf16_model(device: torch.device, seed: int = 0):
 
 def _build_gpu_inputs(device: torch.device):
     gen = torch.Generator().manual_seed(123)
-    # Latent (T=2, H=8, W=8) -> patch (1,2,2) -> seq_len = 32 (> 16 for torch._int_mm).
+    # Latent (T=4, H=8, W=8) -> patch (1,2,2) -> seq_len = 64, so chunked M=32 > 16 for torch._int_mm.
     return dict(
-        hidden_states=torch.randn(1, 4, 2, 8, 8, generator=gen, dtype=torch.bfloat16).to(device),
-        timestep=torch.tensor([500.0], dtype=torch.bfloat16, device=device),
+        hidden_states=torch.randn(1, 4, 4, 8, 8, generator=gen, dtype=torch.bfloat16).to(device),
+        timestep=torch.tensor([500.0], dtype=torch.float32, device=device),
         encoder_hidden_states=torch.randn(1, 32, 64, generator=gen, dtype=torch.bfloat16).to(device),
     )
 
@@ -66,11 +66,14 @@ def _rel_l2(actual: torch.Tensor, expected: torch.Tensor) -> float:
 def _worker(rank: int, world_size: int, init_method: str, output_path_str: str):
     from xfuser import xFuserArgs
     from xfuser.core.distributed import (
-        destroy_distributed_environment,
-        destroy_model_parallel,
+        get_runtime_state,
         init_distributed_environment,
         initialize_model_parallel,
         initialize_runtime_state,
+    )
+    from xfuser.core.distributed.parallel_state import (
+        destroy_distributed_environment,
+        destroy_model_parallel,
     )
     from xfuser.model_executor.models.transformers.wan_tp import (
         apply_wan_tensor_parallel,
@@ -91,7 +94,6 @@ def _worker(rank: int, world_size: int, init_method: str, output_path_str: str):
         args = xFuserArgs(attention_backend="SDPA_FLASH", tensor_parallel_degree=world_size)
         engine_config, _ = args.create_config()
         initialize_runtime_state(engine_config=engine_config)
-        from xfuser.core.distributed import get_runtime_state
 
         rt = get_runtime_state()
         rt.set_attention_backend("SDPA_FLASH")
