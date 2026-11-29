@@ -1,0 +1,20 @@
+{
+  "python": "3.10.22 | packaged by conda-forge | (main, Oct  6 2026, 23:02:24) [GCC 14.4.0]",
+  "torch": "2.14.1+cu126",
+  "cuda": "12.6",
+  "hip": null,
+  "packages": {
+    "diffusers": "0.41.0",
+    "transformers": "5.20.2",
+    "torchao": "0.18.0+cu126",
+    "sageattention": "2.2.0",
+    "lpips": "0.1.4"
+  },
+  "vbench_environment_packages": {
+    "numpy": "1.26.4",
+    "torch": "2.6.0",
+    "vbench": "0.1.5",
+    "torchvision": "0.21.0",
+    "pyiqa": "0.1.10"
+  }
+}

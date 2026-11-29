@@ -1,0 +1,428 @@
+{
+  "started": "2026-11-29T16:00:10.442331",
+  "status": "complete",
+  "commit": "ebf0d24cfc22e53610fc58beb571fc1960525d8d",
+  "jobs": [
+    {
+      "label": "vbench_motion_bf16",
+      "command_template": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "{PORT}",
+        "<WORK>/results/phase1/bf16/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_bf16"
+      ],
+      "started": 1795939243.4303331,
+      "selected_gpus": [
+        {
+          "index": 1,
+          "uuid": "<GPU_UUID>",
+          "name": "NVIDIA A100 80GB PCIe",
+          "total_mib": 81920,
+          "temperature_c": 39.0
+        }
+      ],
+      "master_port": 29935,
+      "command": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "29935",
+        "<WORK>/results/phase1/bf16/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_bf16"
+      ],
+      "attempts": 1,
+      "runtime_overrides": {
+        "HF_DEACTIVATE_ASYNC_LOAD": "1",
+        "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+        "TRITON_PTXAS_PATH": null
+      },
+      "returncode": 0,
+      "status": "passed",
+      "elapsed_seconds": 70.10663294792175,
+      "weights_only_override": true,
+      "cold_start_required": false
+    },
+    {
+      "label": "vbench_motion_int8_both",
+      "command_template": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "{PORT}",
+        "<WORK>/results/phase1/int8_both/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_both"
+      ],
+      "started": 1795939313.5930157,
+      "selected_gpus": [
+        {
+          "index": 1,
+          "uuid": "<GPU_UUID>",
+          "name": "NVIDIA A100 80GB PCIe",
+          "total_mib": 81920,
+          "temperature_c": 39.0
+        }
+      ],
+      "master_port": 29929,
+      "command": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "29929",
+        "<WORK>/results/phase1/int8_both/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_both"
+      ],
+      "attempts": 1,
+      "runtime_overrides": {
+        "HF_DEACTIVATE_ASYNC_LOAD": "1",
+        "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+        "TRITON_PTXAS_PATH": null
+      },
+      "returncode": 0,
+      "status": "passed",
+      "elapsed_seconds": 13.361258029937744,
+      "weights_only_override": true,
+      "cold_start_required": false
+    },
+    {
+      "label": "vbench_motion_int8_high",
+      "command_template": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "{PORT}",
+        "<WORK>/results/phase1/int8_high/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_high"
+      ],
+      "started": 1795939327.0113585,
+      "selected_gpus": [
+        {
+          "index": 1,
+          "uuid": "<GPU_UUID>",
+          "name": "NVIDIA A100 80GB PCIe",
+          "total_mib": 81920,
+          "temperature_c": 40.0
+        }
+      ],
+      "master_port": 30194,
+      "command": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "30194",
+        "<WORK>/results/phase1/int8_high/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_high"
+      ],
+      "attempts": 1,
+      "runtime_overrides": {
+        "HF_DEACTIVATE_ASYNC_LOAD": "1",
+        "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+        "TRITON_PTXAS_PATH": null
+      },
+      "returncode": 0,
+      "status": "passed",
+      "elapsed_seconds": 12.94987416267395,
+      "weights_only_override": true,
+      "cold_start_required": false
+    },
+    {
+      "label": "vbench_motion_int8_low",
+      "command_template": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "{PORT}",
+        "<WORK>/results/phase1/int8_low/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_low"
+      ],
+      "started": 1795939340.0170572,
+      "selected_gpus": [
+        {
+          "index": 1,
+          "uuid": "<GPU_UUID>",
+          "name": "NVIDIA A100 80GB PCIe",
+          "total_mib": 81920,
+          "temperature_c": 41.0
+        }
+      ],
+      "master_port": 30287,
+      "command": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "30287",
+        "<WORK>/results/phase1/int8_low/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_low"
+      ],
+      "attempts": 1,
+      "runtime_overrides": {
+        "HF_DEACTIVATE_ASYNC_LOAD": "1",
+        "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+        "TRITON_PTXAS_PATH": null
+      },
+      "returncode": 0,
+      "status": "passed",
+      "elapsed_seconds": 13.398977041244507,
+      "weights_only_override": true,
+      "cold_start_required": false
+    },
+    {
+      "label": "int8_sage_compile_speed",
+      "command_template": [
+        "torchrun",
+        "--nproc_per_node=1",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase1.yaml",
+        "--output-dir",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_speed",
+        "--case",
+        "480p_33f_speed",
+        "--case",
+        "480p_81f",
+        "--runner-arg",
+        "use_torch_compile=true",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "attention_backend=SAGE"
+      ],
+      "started": 1795939353.470222,
+      "selected_gpus": [
+        {
+          "index": 1,
+          "uuid": "<GPU_UUID>",
+          "name": "NVIDIA A100 80GB PCIe",
+          "total_mib": 81920,
+          "temperature_c": 41.0
+        }
+      ],
+      "master_port": 29873,
+      "command": [
+        "torchrun",
+        "--master_port",
+        "29873",
+        "--nproc_per_node=1",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase1.yaml",
+        "--output-dir",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_speed",
+        "--case",
+        "480p_33f_speed",
+        "--case",
+        "480p_81f",
+        "--runner-arg",
+        "use_torch_compile=true",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "attention_backend=SAGE"
+      ],
+      "attempts": 1,
+      "runtime_overrides": {
+        "HF_DEACTIVATE_ASYNC_LOAD": "1",
+        "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+        "TRITON_PTXAS_PATH": null
+      },
+      "returncode": 0,
+      "status": "passed",
+      "elapsed_seconds": 1866.17804646492,
+      "weights_only_override": false,
+      "cold_start_required": true
+    },
+    {
+      "label": "int8_sage_compile_quality",
+      "command_template": [
+        "torchrun",
+        "--nproc_per_node=1",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase1.yaml",
+        "--output-dir",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality",
+        "--case",
+        "480p_33f",
+        "--runner-arg",
+        "use_torch_compile=true",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "attention_backend=SAGE"
+      ],
+      "started": 1795941219.7973688,
+      "selected_gpus": [
+        {
+          "index": 1,
+          "uuid": "<GPU_UUID>",
+          "name": "NVIDIA A100 80GB PCIe",
+          "total_mib": 81920,
+          "temperature_c": 67.0
+        }
+      ],
+      "master_port": 30389,
+      "command": [
+        "torchrun",
+        "--master_port",
+        "30389",
+        "--nproc_per_node=1",
+        "benchmarks/wan22/bench.py",
+        "--config",
+        "benchmarks/wan22/configs/phase1.yaml",
+        "--output-dir",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality",
+        "--case",
+        "480p_33f",
+        "--runner-arg",
+        "use_torch_compile=true",
+        "--runner-arg",
+        "gemm_quantization=int8",
+        "--runner-arg",
+        "attention_backend=SAGE"
+      ],
+      "attempts": 1,
+      "runtime_overrides": {
+        "HF_DEACTIVATE_ASYNC_LOAD": "1",
+        "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+        "TRITON_PTXAS_PATH": null
+      },
+      "returncode": 0,
+      "status": "passed",
+      "elapsed_seconds": 3622.783867120743,
+      "weights_only_override": false,
+      "cold_start_required": false
+    },
+    {
+      "label": "compare_int8_sage_vs_bf16",
+      "command_template": [
+        "python",
+        "benchmarks/wan22/compare_videos.py",
+        "--reference",
+        "<WORK>/results/phase1/bf16/videos/480p_33f",
+        "--candidate",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f",
+        "--json",
+        "<WORK>/results/phase1_tail_20261129-155806/compare_int8_sage_vs_bf16.json"
+      ],
+      "started": 1795944843.0143743,
+      "selected_gpus": [
+        {
+          "index": 1,
+          "uuid": "<GPU_UUID>",
+          "name": "NVIDIA A100 80GB PCIe",
+          "total_mib": 81920,
+          "temperature_c": 74.0
+        }
+      ],
+      "master_port": 29807,
+      "command": [
+        "python",
+        "benchmarks/wan22/compare_videos.py",
+        "--reference",
+        "<WORK>/results/phase1/bf16/videos/480p_33f",
+        "--candidate",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f",
+        "--json",
+        "<WORK>/results/phase1_tail_20261129-155806/compare_int8_sage_vs_bf16.json"
+      ],
+      "attempts": 1,
+      "runtime_overrides": {
+        "HF_DEACTIVATE_ASYNC_LOAD": "1",
+        "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+        "TRITON_PTXAS_PATH": null
+      },
+      "returncode": 0,
+      "status": "passed",
+      "elapsed_seconds": 26.49169087409973,
+      "weights_only_override": false,
+      "cold_start_required": false
+    },
+    {
+      "label": "vbench_int8_sage_imaging_quality",
+      "command_template": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "{PORT}",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f",
+        "imaging_quality",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_int8_sage_imaging_quality"
+      ],
+      "started": 1795944869.5631893,
+      "selected_gpus": [
+        {
+          "index": 1,
+          "uuid": "<GPU_UUID>",
+          "name": "NVIDIA A100 80GB PCIe",
+          "total_mib": 81920,
+          "temperature_c": 39.0
+        }
+      ],
+      "master_port": 30267,
+      "command": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "30267",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f",
+        "imaging_quality",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_int8_sage_imaging_quality"
+      ],
+      "attempts": 2,
+      "runtime_overrides": {
+        "HF_DEACTIVATE_ASYNC_LOAD": "1",
+        "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+        "TRITON_PTXAS_PATH": null
+      },
+      "returncode": 0,
+      "status": "passed",
+      "elapsed_seconds": 664.9264640808105,
+      "weights_only_override": true,
+      "cold_start_required": false
+    },
+    {
+      "label": "vbench_int8_sage_motion_smoothness",
+      "command_template": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "{PORT}",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_int8_sage_motion_smoothness"
+      ],
+      "started": 1795945534.5479913,
+      "selected_gpus": [
+        {
+          "index": 1,
+          "uuid": "<GPU_UUID>",
+          "name": "NVIDIA A100 80GB PCIe",
+          "total_mib": 81920,
+          "temperature_c": 40.0
+        }
+      ],
+      "master_port": 30135,
+      "command": [
+        "bash",
+        "<WORK>/scripts/run-vbench-remaining.sh",
+        "30135",
+        "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f",
+        "motion_smoothness",
+        "<WORK>/results/phase1_tail_20261129-155806/vbench_int8_sage_motion_smoothness"
+      ],
+      "attempts": 1,
+      "runtime_overrides": {
+        "HF_DEACTIVATE_ASYNC_LOAD": "1",
+        "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+        "TRITON_PTXAS_PATH": null
+      },
+      "returncode": 0,
+      "status": "passed",
+      "elapsed_seconds": 16.912912607192993,
+      "weights_only_override": true,
+      "cold_start_required": false
+    }
+  ],
+  "warnings": [],
+  "missing": [],
+  "current": "vbench_int8_sage_motion_smoothness",
+  "finished": "2026-11-29T17:45:51.475407"
+}

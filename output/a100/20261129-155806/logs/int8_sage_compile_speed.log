@@ -1,0 +1,166 @@
+COMMAND ["torchrun", "--master_port", "29873", "--nproc_per_node=1", "benchmarks/wan22/bench.py", "--config", "benchmarks/wan22/configs/phase1.yaml", "--output-dir", "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_speed", "--case", "480p_33f_speed", "--case", "480p_81f", "--runner-arg", "use_torch_compile=true", "--runner-arg", "gemm_quantization=int8", "--runner-arg", "attention_backend=SAGE"]
+CUDA_VISIBLE_DEVICES=1
+MASTER_PORT=29873
+W1129 16:02:50.641000 576448 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1129 16:02:50.949000 576448 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+DEBUG 11-29 16:03:21 [runner_utils.py:319] torchao Float8Tensor FSDP2 patches applied: ['aten.split.Tensor', 'aten.new_empty.default', 'aten.new_zeros.default', 'aten.copy_.default', 'aten.view.default', 'aten.as_strided.default', '__torch_dispatch__ fallthrough', 'fsdp_pre_all_gather', 'fsdp_post_all_gather']
+WARNING 11-29 16:03:21 [args.py:1520] Distributed environment is not initialized. Initializing...
+DEBUG 11-29 16:03:21 [parallel_state.py:247] world_size=-1 rank=-1 local_rank=-1 distributed_init_method=env:// backend=nccl
+INFO 11-29 16:03:22 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-29 16:03:22 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-29 16:03:22 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-29 16:03:22 [runner_utils.py:30] Initializing model: Wan2.2-T2V
+INFO 11-29 16:03:22 [config.py:210] Pipeline patch number not set, using default value 1
+INFO 11-29 16:03:22 [runner_utils.py:30] Loading model pipeline...
+<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+INFO 11-29 16:03:22 [runner_utils.py:30] transformer quantization: requested=int8, backend=torchao, storage=torchao_w8a8_dynamic_per_row_symmetric, materialization=streaming, parameters=torchao_int8_tensor_subclass, auxiliary=backend_managed, trainability=inference_only, serialization=torchao_version_dependent
+
+Loading checkpoint shards:   0%|          | 0/12 [00:00<?, ?it/s]
+Loading checkpoint shards:   8%|▊         | 1/12 [01:02<11:32, 62.92s/it]
+Loading checkpoint shards:  17%|█▋        | 2/12 [01:54<09:23, 56.35s/it]
+Loading checkpoint shards:  25%|██▌       | 3/12 [02:36<07:29, 49.93s/it]
+Loading checkpoint shards:  33%|███▎      | 4/12 [03:26<06:36, 49.60s/it]
+Loading checkpoint shards:  42%|████▏     | 5/12 [04:31<06:27, 55.39s/it]
+Loading checkpoint shards:  50%|█████     | 6/12 [05:35<05:48, 58.15s/it]
+Loading checkpoint shards:  58%|█████▊    | 7/12 [06:28<04:43, 56.66s/it]
+Loading checkpoint shards:  67%|██████▋   | 8/12 [07:16<03:35, 53.85s/it]
+Loading checkpoint shards:  75%|███████▌  | 9/12 [08:19<02:49, 56.64s/it]
+Loading checkpoint shards:  83%|████████▎ | 10/12 [09:21<01:56, 58.32s/it]
+Loading checkpoint shards:  92%|█████████▏| 11/12 [10:21<00:58, 58.90s/it]
+Loading checkpoint shards: 100%|██████████| 12/12 [10:55<00:00, 51.33s/it]
+Loading checkpoint shards: 100%|██████████| 12/12 [10:55<00:00, 54.64s/it]
+INFO 11-29 16:14:19 [runner_utils.py:30] transformer_2 quantization: requested=int8, backend=torchao, storage=torchao_w8a8_dynamic_per_row_symmetric, materialization=streaming, parameters=torchao_int8_tensor_subclass, auxiliary=backend_managed, trainability=inference_only, serialization=torchao_version_dependent
+
+Loading checkpoint shards:   0%|          | 0/12 [00:00<?, ?it/s]
+Loading checkpoint shards:   8%|▊         | 1/12 [01:01<11:16, 61.46s/it]
+Loading checkpoint shards:  17%|█▋        | 2/12 [02:01<10:05, 60.57s/it]
+Loading checkpoint shards:  25%|██▌       | 3/12 [02:59<08:54, 59.44s/it]
+Loading checkpoint shards:  33%|███▎      | 4/12 [03:59<07:57, 59.69s/it]
+Loading checkpoint shards:  42%|████▏     | 5/12 [04:50<06:34, 56.38s/it]
+Loading checkpoint shards:  50%|█████     | 6/12 [05:39<05:25, 54.17s/it]
+Loading checkpoint shards:  58%|█████▊    | 7/12 [06:29<04:22, 52.53s/it]
+Loading checkpoint shards:  67%|██████▋   | 8/12 [07:46<04:02, 60.57s/it]
+Loading checkpoint shards:  75%|███████▌  | 9/12 [08:55<03:09, 63.06s/it]
+Loading checkpoint shards:  83%|████████▎ | 10/12 [10:09<02:12, 66.31s/it]
+Loading checkpoint shards:  92%|█████████▏| 11/12 [11:12<01:05, 65.32s/it]
+Loading checkpoint shards: 100%|██████████| 12/12 [11:46<00:00, 55.85s/it]
+Loading checkpoint shards: 100%|██████████| 12/12 [11:46<00:00, 58.86s/it]
+<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Could not reach the Hub (Cannot reach https://hf-mirror.com/api/models/Wan-AI/Wan2.2-T2V-A14B-Diffusers: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'Wan-AI/Wan2.2-T2V-A14B-Diffusers'.
+Couldn't connect to the Hub: Cannot reach https://hf-mirror.com/api/models/Wan-AI/Wan2.2-T2V-A14B-Diffusers/revision/main: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]
+Loading pipeline components...:  33%|███▎      | 2/6 [00:06<00:12,  3.04s/it]
+
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s][A
+
+Loading weights:   4%|▎         | 9/242 [00:00<00:02, 79.53it/s][A
+
+Loading weights:   9%|▉         | 22/242 [00:00<00:02, 101.56it/s][A
+
+Loading weights:  14%|█▎        | 33/242 [00:00<00:02, 99.01it/s] [A
+
+Loading weights:  18%|█▊        | 44/242 [00:00<00:02, 94.08it/s][A
+
+Loading weights:  26%|██▌       | 62/242 [00:00<00:01, 118.06it/s][A
+
+Loading weights:  34%|███▍      | 82/242 [00:00<00:01, 142.15it/s][A
+
+Loading weights:  43%|████▎     | 103/242 [00:00<00:00, 160.89it/s][A
+
+Loading weights:  50%|████▉     | 120/242 [00:00<00:00, 155.43it/s][A
+
+Loading weights:  56%|█████▌    | 136/242 [00:01<00:00, 154.29it/s][A
+
+Loading weights:  66%|██████▌   | 159/242 [00:01<00:00, 172.84it/s][A
+
+Loading weights:  73%|███████▎  | 177/242 [00:01<00:00, 171.53it/s][A
+
+Loading weights:  81%|████████  | 196/242 [00:01<00:00, 174.55it/s][A
+
+Loading weights:  88%|████████▊ | 214/242 [00:01<00:00, 172.53it/s][A
+
+Loading weights:  96%|█████████▌| 232/242 [00:01<00:00, 156.82it/s][A
+Loading weights: 100%|██████████| 242/242 [00:01<00:00, 146.44it/s]
+
+Loading pipeline components...:  50%|█████     | 3/6 [00:08<00:07,  2.62s/it]
+Loading pipeline components...:  67%|██████▋   | 4/6 [00:08<00:03,  1.73s/it]
+Loading pipeline components...: 100%|██████████| 6/6 [00:09<00:00,  1.25s/it]
+Loading pipeline components...: 100%|██████████| 6/6 [00:09<00:00,  1.66s/it]
+INFO 11-29 16:26:17 [runner_utils.py:30] Initializing runtime state...
+WARNING 11-29 16:26:17 [logger.py:126] Model parallel is not initialized, initializing...
+WARNING 11-29 16:26:18 [logger.py:126] Using SAGE as attention backend.
+WARNING 11-29 16:26:18 [logger.py:126] Low-precision attention backend is enabled. This may cause poor quality outputs, consider using hybrid attention if possible.
+INFO 11-29 16:26:18 [runner_utils.py:30] GEMM quantization: transformer.blocks -> INT8
+INFO 11-29 16:26:18 [runner_utils.py:30] GEMM quantization: transformer_2.blocks -> INT8
+INFO 11-29 16:27:30 [runner_utils.py:30] Torch.compile enabled. Warming up torch compiler ...
+
+  0%|          | 0/10 [00:00<?, ?it/s]<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:707: UserWarning: Int8Tensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+
+ 10%|█         | 1/10 [00:31<04:40, 31.14s/it]
+ 20%|██        | 2/10 [00:35<02:00, 15.11s/it]
+ 30%|███       | 3/10 [00:40<01:13, 10.53s/it]
+ 40%|████      | 4/10 [00:44<00:47,  7.92s/it]
+ 50%|█████     | 5/10 [00:47<00:32,  6.48s/it]
+ 60%|██████    | 6/10 [00:51<00:22,  5.61s/it]
+ 70%|███████   | 7/10 [00:55<00:15,  5.06s/it]
+ 80%|████████  | 8/10 [00:59<00:09,  4.71s/it]
+ 90%|█████████ | 9/10 [01:03<00:04,  4.47s/it]
+100%|██████████| 10/10 [01:07<00:00,  4.31s/it]
+100%|██████████| 10/10 [01:07<00:00,  6.77s/it]
+INFO 11-29 16:28:47 [runner_utils.py:30] Model initialization complete.
+INFO 11-29 16:28:47 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-29 16:28:47 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-29 16:28:47 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-29 16:28:47 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-29 16:28:48 [runner_utils.py:30] Running model...
+INFO 11-29 16:28:48 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:03<00:35,  3.98s/it]
+ 20%|██        | 2/10 [00:08<00:32,  4.06s/it]
+ 30%|███       | 3/10 [00:12<00:28,  4.12s/it]
+ 40%|████      | 4/10 [00:16<00:24,  4.11s/it]
+ 50%|█████     | 5/10 [00:20<00:20,  4.14s/it]
+ 60%|██████    | 6/10 [00:24<00:16,  4.09s/it]
+ 70%|███████   | 7/10 [00:28<00:12,  4.06s/it]
+ 80%|████████  | 8/10 [00:32<00:08,  4.05s/it]
+ 90%|█████████ | 9/10 [00:36<00:04,  4.04s/it]
+100%|██████████| 10/10 [00:40<00:00,  4.04s/it]
+100%|██████████| 10/10 [00:40<00:00,  4.06s/it]
+INFO 11-29 16:29:34 [runner_utils.py:30] Iteration 1 completed in 45.58s
+INFO 11-29 16:29:34 [runner_utils.py:30] Average time over 1 runs: 45.58s
+INFO 11-29 16:29:34 [runner_utils.py:30] Total time spent: 45.58s
+[bench] 480p_33f_speed p0 s42 r0: pipeline 45.58s, DiT 39.92s
+INFO 11-29 16:29:34 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-29 16:29:34 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-29 16:29:34 [runner_utils.py:30] Parameter 'negative_prompt' not specified. Using model-specific default value: bright colors, overexposed, static, blurred details, subtitles, style, artwork, painting, picture, still, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, malformed limbs, fused fingers, still picture, cluttered background, three legs, many people in the background, walking backwards
+INFO 11-29 16:29:34 [runner_utils.py:30] Parameter 'num_hybrid_attn_high_precision_steps' not specified. Using model-specific default value: 5
+INFO 11-29 16:29:34 [runner_utils.py:30] Running model...
+INFO 11-29 16:29:34 [runner_utils.py:30] Running iteration 1/1
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:42<06:21, 42.41s/it]
+ 20%|██        | 2/10 [00:56<03:24, 25.62s/it]
+ 30%|███       | 3/10 [01:10<02:21, 20.28s/it]
+ 40%|████      | 4/10 [01:24<01:48, 18.05s/it]
+ 50%|█████     | 5/10 [01:40<01:25, 17.11s/it]
+ 60%|██████    | 6/10 [01:56<01:07, 16.97s/it]
+ 70%|███████   | 7/10 [02:14<00:50, 16.99s/it]
+ 80%|████████  | 8/10 [02:31<00:34, 17.00s/it]
+ 90%|█████████ | 9/10 [02:48<00:17, 17.02s/it]
+100%|██████████| 10/10 [03:05<00:00, 17.02s/it]
+100%|██████████| 10/10 [03:05<00:00, 18.51s/it]
+INFO 11-29 16:33:22 [runner_utils.py:30] Iteration 1 completed in 228.06s
+INFO 11-29 16:33:22 [runner_utils.py:30] Average time over 1 runs: 228.06s
+INFO 11-29 16:33:22 [runner_utils.py:30] Total time spent: 228.06s
+[bench] 480p_81f p0 s42 r0: pipeline 228.06s, DiT 185.11s
+[bench] results in <WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_speed
+INFO 11-29 16:33:24 [runner_utils.py:30] Cleaned up resources.

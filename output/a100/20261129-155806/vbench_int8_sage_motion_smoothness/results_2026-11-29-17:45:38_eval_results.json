@@ -1,0 +1,47 @@
+{
+    "motion_smoothness": [
+        0.9831850739573842,
+        [
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p005_s42.mp4",
+                "video_results": 0.9820627830918358
+            },
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p004_s42.mp4",
+                "video_results": 0.9735524563975564
+            },
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p000_s42.mp4",
+                "video_results": 0.9966621244726858
+            },
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p007_s42.mp4",
+                "video_results": 0.9924534500298516
+            },
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p008_s42.mp4",
+                "video_results": 0.9874029908228983
+            },
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p009_s42.mp4",
+                "video_results": 0.9624215112644283
+            },
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p003_s42.mp4",
+                "video_results": 0.9954824600488232
+            },
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p001_s42.mp4",
+                "video_results": 0.9745499823819418
+            },
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p002_s42.mp4",
+                "video_results": 0.989791134156153
+            },
+            {
+                "video_path": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f/p006_s42.mp4",
+                "video_results": 0.9774718469076666
+            }
+        ]
+    ]
+}

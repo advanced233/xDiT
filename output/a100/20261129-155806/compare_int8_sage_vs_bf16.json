@@ -1,0 +1,82 @@
+{
+  "reference": "<WORK>/results/phase1/bf16/videos/480p_33f",
+  "candidate": "<WORK>/results/phase1_tail_20261129-155806/int8_sage_compile_quality/videos/480p_33f",
+  "mean": {
+    "psnr_db": 20.363354801409173,
+    "ssim": 0.7254097797202341,
+    "lpips": 0.20882163594166436
+  },
+  "videos": {
+    "p000_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 30.93195475953998,
+      "identical_frames": 0,
+      "ssim": 0.9259167638691989,
+      "lpips": 0.09863535089023186
+    },
+    "p001_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 19.888825850053266,
+      "identical_frames": 0,
+      "ssim": 0.7592529889309045,
+      "lpips": 0.13889306580478494
+    },
+    "p002_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 17.934006951072,
+      "identical_frames": 0,
+      "ssim": 0.5072478435256265,
+      "lpips": 0.2487621664097815
+    },
+    "p003_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 20.501010143395625,
+      "identical_frames": 0,
+      "ssim": 0.7929821068590338,
+      "lpips": 0.21050828514677106
+    },
+    "p004_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 20.743568767200816,
+      "identical_frames": 0,
+      "ssim": 0.8021347522735596,
+      "lpips": 0.15850337165774722
+    },
+    "p005_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 22.814884301387902,
+      "identical_frames": 0,
+      "ssim": 0.904069822846037,
+      "lpips": 0.14141587935613864
+    },
+    "p006_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 18.414947336370293,
+      "identical_frames": 0,
+      "ssim": 0.6136725093379165,
+      "lpips": 0.34359126289685565
+    },
+    "p007_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 21.74032228643244,
+      "identical_frames": 0,
+      "ssim": 0.8560359080632528,
+      "lpips": 0.12063869924256296
+    },
+    "p008_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 20.189981402772844,
+      "identical_frames": 0,
+      "ssim": 0.8660957199154478,
+      "lpips": 0.13000813103986508
+    },
+    "p009_s42.mp4": {
+      "frames": 33,
+      "psnr_db": 10.47404621586655,
+      "identical_frames": 0,
+      "ssim": 0.22668938158136426,
+      "lpips": 0.49726014697190485
+    }
+  },
+  "missing_in_candidate": []
+}

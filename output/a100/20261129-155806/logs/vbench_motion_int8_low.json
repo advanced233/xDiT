@@ -1,0 +1,39 @@
+{
+  "label": "vbench_motion_int8_low",
+  "command_template": [
+    "bash",
+    "<WORK>/scripts/run-vbench-remaining.sh",
+    "{PORT}",
+    "<WORK>/results/phase1/int8_low/videos/480p_33f",
+    "motion_smoothness",
+    "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_low"
+  ],
+  "started": 1795939340.0170572,
+  "selected_gpus": [
+    {
+      "index": 1,
+      "uuid": "<GPU_UUID>",
+      "name": "NVIDIA A100 80GB PCIe",
+      "total_mib": 81920,
+      "temperature_c": 41.0
+    }
+  ],
+  "master_port": 30287,
+  "command": [
+    "bash",
+    "<WORK>/scripts/run-vbench-remaining.sh",
+    "30287",
+    "<WORK>/results/phase1/int8_low/videos/480p_33f",
+    "motion_smoothness",
+    "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_low"
+  ],
+  "attempts": 1,
+  "runtime_overrides": {
+    "HF_DEACTIVATE_ASYNC_LOAD": "1",
+    "LD_LIBRARY_PATH": "<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cublas/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cudnn/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufft/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cufile/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/curand/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusolver/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparse/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/cusparselt/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nccl/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvjitlink/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvshmem/lib:<WORK>/envs/xdit-cu126/lib/python3.10/site-packages/nvidia/nvtx/lib:<WORK>/envs/xdit-cu126/lib",
+    "TRITON_PTXAS_PATH": null
+  },
+  "returncode": 0,
+  "status": "passed",
+  "elapsed_seconds": 13.398977041244507
+}

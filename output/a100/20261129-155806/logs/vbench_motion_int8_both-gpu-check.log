@@ -1,0 +1,11 @@
+2026-11-29 16:01:54
+index, name, memory.used [MiB], temperature.gpu, utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 14 MiB, 39, 0 %
+1, NVIDIA A100 80GB PCIe, 14 MiB, 39, 0 %
+2, NVIDIA A100 80GB PCIe, 15 MiB, 36, 0 %
+
+0, <GPU_UUID>, NVIDIA A100-PCIE-40GB, 40960, 14, 0, 38
+1, <GPU_UUID>, NVIDIA A100 80GB PCIe, 81920, 14, 0, 39
+2, <GPU_UUID>, NVIDIA A100 80GB PCIe, 81920, 15, 0, 36
+
+

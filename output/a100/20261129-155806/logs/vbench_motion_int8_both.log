@@ -1,0 +1,28 @@
+COMMAND ["bash", "<WORK>/scripts/run-vbench-remaining.sh", "29929", "<WORK>/results/phase1/int8_both/videos/480p_33f", "motion_smoothness", "<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_both"]
+CUDA_VISIBLE_DEVICES=1
+MASTER_PORT=29929
+args: Namespace(output_path='<WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_both', full_json_dir='<WORK>/envs/vbench/lib/python3.10/site-packages/vbench/launch/..<ABS_PATH>', videos_path='<WORK>/results/phase1/int8_both/videos/480p_33f', dimension=['motion_smoothness'], load_ckpt_from_local=True, read_frame=None, mode='custom_input', prompt='None', prompt_file=None, category=None, imaging_quality_preprocessing_mode='longer')
+start evaluation
+2026-11-29 16:01:58,096 - vbench.utils - INFO - [32m[Local Mode][0m Working in local mode, please make sure that the pre-trained model has been fully downloaded.
+[rank0]:[W1129 16:01:58.473785284 ProcessGroupNCCL.cpp:4561] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 to perform barrier as devices used by this process are currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. Specify device_ids in barrier() to force use of a particular device, or call init_process_group() with a device_id.
+Evaluation meta data saved to <WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_both/results_2026-11-29-16:01:58_full_info.json
+cur_full_info_path: <WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_both/results_2026-11-29-16:01:58_full_info.json
+Loading [networks.AMT-S.Model] from [<WORK>/cache/vbench/amt_model/amt-s.pth]...
+<WORK>/envs/vbench/lib/python3.10/site-packages/vbench/motion_smoothness.py:87: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  ckpt = torch.load(ckpt_path, map_location="cpu")
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:01<00:15,  1.69s/it]
+ 20%|██        | 2/10 [00:02<00:07,  1.02it/s]
+ 30%|███       | 3/10 [00:02<00:05,  1.32it/s]
+ 40%|████      | 4/10 [00:03<00:04,  1.50it/s]
+ 50%|█████     | 5/10 [00:03<00:03,  1.66it/s]
+ 60%|██████    | 6/10 [00:04<00:02,  1.74it/s]
+ 70%|███████   | 7/10 [00:04<00:01,  1.77it/s]
+ 80%|████████  | 8/10 [00:05<00:01,  1.83it/s]
+ 90%|█████████ | 9/10 [00:05<00:00,  1.88it/s]
+100%|██████████| 10/10 [00:06<00:00,  1.88it/s]
+100%|██████████| 10/10 [00:06<00:00,  1.59it/s]
+Evaluation results saved to <WORK>/results/phase1_tail_20261129-155806/vbench_motion_int8_both/results_2026-11-29-16:01:58_eval_results.json
+done
+[rank0]:[W1129 16:02:05.465778839 ProcessGroupNCCL.cpp:1496] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
