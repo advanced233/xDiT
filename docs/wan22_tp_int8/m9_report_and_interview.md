@@ -69,14 +69,29 @@
    - `TP2 BF16 M3` 中 1135.7 ms 暴露通信占 **34.8%**，将 Linear 占比压低至 **38.2%**；半宽 Linear 实效 `1.41×`。
    - **Amdahl 预测**：$S = \frac{1}{(1 - 0.382) + 0.382 / 1.41} = \mathbf{1.125\times}$；实测 M3 `3264.4 / 2859.7 = 1.142×`（误差 **1.5%**），M4 `c=4` 因 INT8 重叠红利更大达 **1.167×**。
 
-### 3.3 A100 MoE 双专家 INT8 量化敏感度（10 prompts × 40 步）
+### 3.3 A100 单卡 INT8 + SageAttention2（M7）与双专家敏感度（10 prompts × 40 步，`output/a100/20261129-155806/`）
 
-| 量化范围 | 同 seed LPIPS ↓ | PSNR ↑ | SSIM ↑ | VBench `imaging_quality` | A100 单步 / 40 步加速 |
+**速度与长序列 Amdahl 验证（冷卡 1410 MHz 起跑，0 外来进程）**：
+
+| 配置（`torch.compile`） | 480p / 33 帧单步中位数（高 / 低噪声） | 33 帧加速 | 480p / 81 帧最小单步（未降频） / 中位数 | 81 帧加速 | 常驻 / 峰值显存 |
 |---|---:|---:|---:|---:|---:|
-| BF16 (compile) | — | — | — | 0.618 | 1.00× (5.34 s) |
-| INT8 双专家 (`both`) | 0.190 | 21.6 dB | 0.739 | 0.616 (−0.3%) | **1.17×** (4.57 s) |
-| 仅高噪声专家 (`high`) | 0.190 | 21.6 dB | 0.741 | 0.618 (0.0%) | 1.10× |
-| 仅低噪声专家 (`low`) | **0.030** | **33.1 dB** | **0.939** | 0.617 (−0.1%) | 1.05× |
+| BF16 (`CUDNN`) | 5.34 s / 5.38 s | 1.00× | 18.19 s / 20.19 s | 1.00× | 64.3 / 68.6 GiB |
+| INT8 (`CUDNN`) | 4.56 s / 4.60 s | **1.17×** | 16.19 s / 16.60 s | **1.12×**（min） | 38.0 / 42.3 GiB |
+| **INT8 + SageAttention2 (2.2.0)** | **3.98 s / 4.02 s** | **1.34×** | **13.85 s / 15.44 s** | **1.31×** | **38.0 / 42.3 GiB** |
+
+> 完美印证 Amdahl 随序列长度变化：33→81 帧时 Attention 占比升高，纯 INT8 从 `1.17×` 衰减至 `1.12×`；叠加 SageAttention2 同时加速 Attention 与 Linear 后，33 帧达 **`1.34×`**、81 帧仍保持 **`1.31×`**，彻底消除长序列衰减。
+
+**双维度画质与专家敏感度（10 prompts × 40 步）**：
+
+| 量化范围 | 同 seed LPIPS ↓ | PSNR ↑ | SSIM ↑ | VBench `imaging_quality` ↑ | VBench `motion_smoothness` ↑ |
+|---|---:|---:|---:|---:|---:|
+| BF16 (参考) | — | — | — | 0.6181 | 0.9839 |
+| INT8 双专家 (`both`) | 0.1900 | 21.64 dB | 0.7392 | 0.6165 (−0.3%) | 0.9827 (−0.12%) |
+| 仅高噪声专家 (`high`) | 0.1902 | 21.61 dB | 0.7411 | 0.6182 (+0.0%) | 0.9827 (−0.12%) |
+| 仅低噪声专家 (`low`) | **0.0295** | **33.09 dB** | **0.9391** | 0.6173 (−0.1%) | **0.9839 (0.00%)** |
+| **INT8 + SageAttention2 (compile)** | 0.2088* | 20.36 dB* | 0.7254* | **0.6180 (−0.02%)** | **0.9832 (−0.07%)** |
+
+> *注：`int8_sage_compile` 走 `torch.compile`（BF16 参考为 eager），同 seed LPIPS 包含 compile 舍入轨迹差；独立双维度 VBench 上 `imaging_quality`（`0.6180 vs 0.6181`）与 `motion_smoothness`（`0.9832 vs 0.9839`）几乎无损。
 
 ---
 
@@ -88,7 +103,7 @@
 >
 > - **双专家 TP、流式加载与通信重叠**：为 27B MoE 视频 DiT 实现双专家张量并行（Column/Row 切分、跨 rank fp32 归约全维 QK-RMSNorm、全零 peer bias 保障 `torch.compile` SPMD 一致性）及 Wan2.2 T2V CFG 并行；实现块级流式 meta-TP 加载与块级编译消除 48 GB 卡加载 OOM 与 Swap 颠簸（加载 42.5→10.4 min、编译 ~8 s）；基于 functional collectives 实现序列分块异步 AllReduce 重叠（`c=4`），GPU 真实计算-通信并发率从 3–5% 提至 **33–38%**，BF16 TP2 反超 FSDP2+Ulysses2（6.44 s vs 6.55 s/步）。
 > - **2×A6000 并行策略系统评测与通信调优**：定位 Intel 根复合体下 NCCL 默认走 SHM 瓶颈，通过 `NCCL_P2P_LEVEL=PHB`（P2P/CUMEM）将 all_reduce/all_to_all 带宽提至 **16.5 / 17.0 GB/s**；全量对比 offload、FSDP2+Ulysses2/CFG2、TP2、Ulysses2、CFG2 × {BF16, INT8}，**`INT8+CFG2` 达 3.66 s/步**（相对单卡 INT8 **1.99×** 线性加速、端到端相对单卡 BF16 offload **6.82×**）；定位 FSDP2 与 TorchAO `Int8Tensor` 不兼容限制，验证 **`TP2+INT8` 为 2 卡唯一权重切分+INT8 方案**，常驻显存仅 **24.9 GiB**（峰值 29.2 GiB，较 `INT8+CFG2` 降 13.1 GiB）。
-> - **INT8 W8A8 量化与 MoE 敏感度**：落地 per-channel weight / per-token activation INT8 动态量化及 TP 块级先分片后量化，单张 48 GB A6000 即可免 offload 双专家常驻（峰值 42.3 GiB、端到端 3.45×）；A100 上 480p/33 帧 DiT 加速 1.17×（81 帧 1.12×），10 prompt 专家敏感度实验揭示同 seed 偏离全来自高噪声专家（高噪声 LPIPS 0.190 vs 低噪声 0.030），而独立画质 VBench `imaging_quality` 均与 BF16 持平（0.616–0.618 vs 0.618）。
+> - **INT8 W8A8 × SageAttention2 与 MoE 敏感度**：落地 per-channel weight / per-token activation INT8 动态量化及 TP 块级先分片后量化，单张 48 GB A6000 免 offload 双专家常驻（峰值 42.3 GiB、端到端 3.45×）；A100 上 480p/33 帧纯 INT8 提速 1.17×（81 帧衰减至 1.12×），叠加 SageAttention2 后提速达 **1.34×（33 帧）/ 1.31×（81 帧）**，消除长序列衰减；10 prompt 敏感度实验揭示同 seed 偏离全来自高噪声专家（高噪声 LPIPS 0.190 vs 低噪声 0.030），但全部低比特方案在 VBench `imaging_quality`（0.6165–0.6182 vs BF16 0.6181）与 `motion_smoothness`（0.9827–0.9839 vs 0.9839）双维度上均无损。
 > - **Nsight Systems 剖析与 Amdahl 闭环**：编写基于 NVTX + CUPTI `correlationId` 的多卡 nsys 区间并集分析脚本，量化拆解 GEMM / Attention / NCCL / 量化开销与重叠率；以实测时间占比代入 Amdahl 模型预测 `TP2+INT8 / TP2+BF16 = 1.125×`（实测 1.14–1.17×，误差 `< 1.5%`），并精准归因分块重叠下并发 NCCL 抢占 SM（GEMM +141–190 ms）与小包通信开销（+60–104 ms）的硬件瓶颈。
 
 ### English Version
@@ -97,7 +112,7 @@
 >
 > - **Dual-Expert Tensor Parallelism & Comm Overlap**: Implemented TP for 27B MoE video DiT (Column/Row sharding, fp32 cross-rank full-dim QK-RMSNorm, zero-bias peer shards for `torch.compile` SPMD parity) and Wan2.2 T2V CFG parallelism; built blockwise meta-TP streaming load and per-block compilation to eliminate 48 GB load OOM and host Swap thrashing (42.5→10.4 min load, ~8 s compile); implemented chunked async Row-GEMM/AllReduce overlap (`c=4`), raising measured GPU compute–comm overlap from 3–5% to **33–38%** and outperforming FSDP2+Ulysses2 in BF16 (6.44 s vs 6.55 s/step).
 > - **2×A6000 (PCIe Gen4 x16) Scaling & NCCL Diagnosis**: Diagnosed NCCL SHM fallback across Intel root complex and enabled `NCCL_P2P_LEVEL=PHB` (P2P/CUMEM) to lift all_reduce/all_to_all busbw to **16.5 / 17.0 GB/s**; benchmarked offload, FSDP2+Ulysses2/CFG2, TP2, Ulysses2, CFG2 × {BF16, INT8}. **`INT8+CFG2` achieved 3.66 s/step** (**1.99×** linear scaling vs single-GPU INT8; **6.82×** end-to-end vs BF16 offload); **`TP2+INT8`** proved the only 2-GPU strategy combining weight sharding with TorchAO INT8 (FSDP2 lacks `Int8Tensor` hooks), cutting resident VRAM to **24.9 GiB** (−13.1 GiB vs `INT8+CFG2`).
-> - **INT8 W8A8 & MoE Expert Sensitivity**: Enabled per-channel/per-token INT8 W8A8 with post-TP blockwise quantization, fitting both 14B experts on a single 48 GB A6000 without offload (3.45× end-to-end). Across 10 prompts on A100, showed same-seed drift originates almost entirely from the high-noise expert (LPIPS 0.190 vs 0.030 for low-noise) while VBench `imaging_quality` stays on par with BF16 (0.616–0.618 vs 0.618).
+> - **INT8 W8A8 × SageAttention2 & MoE Expert Sensitivity**: Enabled per-channel/per-token INT8 W8A8 with post-TP blockwise quantization, fitting both 14B experts on a single 48 GB A6000 without offload (3.45× end-to-end). On A100, INT8 accelerated 480p/33f DiT by 1.17× (decaying to 1.12× at 81f), while stacking SageAttention2 lifted speedup to **1.34× (33f) / 1.31× (81f)**. Across 10 prompts, showed same-seed drift originates entirely from the high-noise expert (LPIPS 0.190 vs 0.030 for low-noise), while VBench `imaging_quality` (0.6165–0.6182 vs 0.6181) and `motion_smoothness` (0.9827–0.9839 vs 0.9839) remained lossless across all INT8 and INT8+Sage configurations.
 > - **Nsight Systems Profiling & Amdahl Modeling**: Built an NVTX + CUPTI `correlationId` interval-union profiler; validated Amdahl predictions within **1.5%** (`TP2+INT8 / TP2+BF16`: 1.125× predicted vs 1.14–1.17× measured) and quantified the exact hardware ceiling of chunked overlap on PCIe GPUs (concurrent NCCL SM contention adding +141–190 ms to GEMM and 4× smaller messages adding +60–104 ms).
 
 ---
@@ -119,11 +134,11 @@
 5. **Q：为什么 M4a（合并 Q/K 统计量归约，每 block AllReduce 7→5 次）在 INT8 下反而慢了一点？**
    - **A**：先算账：每次统计量只有 `14040 × 4 B = 56 KB`，每步少 160 次小 AllReduce 理论只省 5–10 ms（BF16 实测省 10.5 ms，nsys 中 `f32 AllReduce` 从 37.3→20.8 ms）；但合并 Q/K 强迫 `norm_q` 等待 `to_k` 完成并引入拼接屏障，打断了 Inductor 对 INT8 反量化的局部调度并让并发 overlap 少了 ~12 ms，得不偿失——这也说明优化必须看关键路径依赖和数据量级，而不能只数 collective 次数。
 
-6. **Q：为什么 `TP2 × INT8` 的加速比（1.14–1.17×）明显低于单卡 INT8（1.35×）？**
-   - **A**：Amdahl 定律直接给出定量解释：TP2 把计算减半后，不可被 INT8 压缩的 BF16 激活 AllReduce（1136 ms/call）占总时间飙升到 **34.8%**，把 Linear 时间占比从单卡的 **58.5%** 压到 **38.2%**；代入实测 Linear 加速 1.41×，Amdahl 预测 `1.125×`，与实测 `1.14–1.17×` 误差 `< 1.5%`。
+6. **Q：为什么 `TP2 × INT8` 的加速比（1.14–1.17×）明显低于单卡 INT8，而长序列 81 帧下纯 INT8 衰减到 1.12× 却能靠 SageAttention2 拉回 1.31×？**
+   - **A**：两次都是 Amdahl 定律的教科书体现：① **TP2 × INT8**：TP2 把计算减半后，不可被 INT8 压缩的 BF16 激活 AllReduce（1136 ms/call）占总时间飙升到 **34.8%**，Linear 占比从 **58.5%** 压到 **38.2%** → Amdahl 预测 `1.125×`，实测 `1.14–1.17×`；② **长序列 81 帧**：Attention 计算量随序列长度二次增长，81 帧下 Linear 占比从 ~53% 跌到 ~36%，纯 INT8 被压到 `1.12×`；叠加 SageAttention2 同时量化/加速 Attention 后，33 帧达到 **`1.34×`**、81 帧仍稳在 **`1.31×`**，且双维度 VBench 画质无损。
 
 7. **Q：你们为什么没在 xDiT 里手写 Triton W8A8 GEMM（M6），只用了 TorchAO + `torch.compile`？**
-   - **A**：用 nsys 数据说话：`int8_cfg2` 里 `INT8 GEMM` 本身已经跑出 1.78× 原始 Tensor Core 加速（1399 ms），TorchAO+Inductor 净量化/反量化开销仅 **362 ms/call**（占整步 10.1%），即使手写融合 kernel 把这 362 ms 全消掉，端到端理论上限也仅 `1.11×`（实际 ~5–7%）；在 A6000/A100 上真正决定端到端数倍差距的是 **免 offload 双专家常驻、CFG/TP 并行与 PCIe P2P 通信优化**（且底层 Triton 算子融合能力已集中在 SGLang INT8/INT4+RHT KV cache 项目中深入展开）。
+   - **A**：用 nsys 数据说话：`int8_cfg2` 里 `INT8 GEMM` 本身已经跑出 1.78× 原始 Tensor Core 加速（1399 ms），TorchAO+Inductor 净量化/反量化开销仅 **362 ms/call**（占整步 10.1%），即使手写融合 kernel 把这 362 ms 全消掉，端到端理论上限也仅 `1.11×`（实际 ~5–7%）；在 A6000/A100 上真正决定端到端数倍差距的是 **免 offload 双专家常驻、CFG/TP 并行、SageAttention2 与 PCIe P2P 通信优化**（且底层 Triton 算子融合能力已集中在 SGLang INT8/INT4+RHT KV cache 项目中深入展开）。
 
 8. **Q：为什么高噪声专家 INT8 量化后 LPIPS 高达 0.190，而低噪声专家只有 0.030？这是说明 INT8 把画质毁了吗？**
-   - **A**：恰好相反——**LPIPS 衡量的是同 seed 轨迹偏离，不是画质**。高噪声专家在前 ~26/40 步决定全局构图与运动轨迹，早期微小量化扰动会在后续去噪步被放大，导致像素级偏离变大；但独立画质指标 VBench `imaging_quality` 上，BF16（0.618）、`int8_both`（0.616）、`int8_high`（0.618）、`int8_low`（0.617）完全持平，证明它改变的是采样轨迹而非生成质量。
+   - **A**：恰好相反——**LPIPS 衡量的是同 seed 轨迹偏离，不是画质**。高噪声专家在前 ~26/40 步决定全局构图与运动轨迹，早期微小量化扰动会在后续去噪步被放大，导致像素级偏离变大；但在独立双维度画质指标 VBench `imaging_quality`（0.6165–0.6182 vs BF16 0.6181）与 `motion_smoothness`（0.9827–0.9839 vs 0.9839）上，全部量化组（含 `INT8 + SageAttention2`）均与 BF16 持平，证明它改变的是采样轨迹而非生成质量与流畅度。

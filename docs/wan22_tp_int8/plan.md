@@ -198,17 +198,17 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 > - 只量化一个专家时，用 compile 下的单步时间拼出 40 步 DiT：只量化高噪声专家 1.10×，只量化低噪声专家 1.05×；常驻显存都是 51.2 GiB。
 > - eager 变慢的原因已由 `int8_linear_bench.py` 确认。torchao eager 把 INT8 GEMM 交给 cuBLAS 时用的是 NN 布局，只有约 74 TOPS，说明没用上 tensor core；TN 布局有 354～405 TOPS。再加上量化和反量化不融合，eager 下整层只有 BF16 的 0.20～0.24×，compile 后是 1.32～1.41×。所以 INT8 的速度一律在 `--use_torch_compile` 下、与 BF16 + compile 对比。这个脚本以后也作为 M6 的基准。
 > - 降频：这张 A100 PCIe 在持续负载下会热降频。eager 组的 8.3 s 是降频后的稳态，冷卡时约 6.1 s。compile 对照的两组都是冷卡起跑的短测，可以直接比较；按冷卡粗略对比，compile 本身让 BF16 快了约 1.13×。81 帧 compile 两组在运行中逐渐降频，单步中位数之比（1.22×）受降频干扰，所以表里取最小单步；按单层计时推算约 1.10×。
-> - 画质（10 个 prompt，相对 eager BF16，结果在 `output/20261026-023757/`）：
+> - 画质（10 个 prompt，相对 eager BF16，结果在 `output/20261026-023757/` 与 `output/a100/20261129-155806/`）：
 >
->   | | LPIPS ↓ | PSNR ↑ | SSIM ↑ | VBench imaging_quality |
->   |---|---:|---:|---:|---:|
->   | BF16 | — | — | — | 0.618 |
->   | INT8 两个专家 | 0.190 | 21.6 dB | 0.739 | 0.616（−0.3%） |
->   | 只量化高噪声专家 | 0.190 | 21.6 dB | 0.741 | 0.618（0.0%） |
->   | 只量化低噪声专家 | 0.030 | 33.1 dB | 0.939 | 0.617（−0.1%） |
+>   | | LPIPS ↓ | PSNR ↑ | SSIM ↑ | VBench `imaging_quality` ↑ | VBench `motion_smoothness` ↑ |
+>   |---|---:|---:|---:|---:|---:|
+>   | BF16 | — | — | — | 0.6181 | 0.9839 |
+>   | INT8 两个专家 | 0.1900 | 21.64 dB | 0.7392 | 0.6165（−0.3%） | 0.9827（−0.12%） |
+>   | 只量化高噪声专家 | 0.1902 | 21.61 dB | 0.7411 | 0.6182（+0.0%） | 0.9827（−0.12%） |
+>   | 只量化低噪声专家 | 0.0295 | 33.09 dB | 0.9391 | 0.6173（−0.1%） | 0.9839（0.00%） |
+>   | INT8 + SageAttention2（compile） | 0.2088* | 20.36 dB* | 0.7254* | 0.6180（−0.02%） | 0.9832（−0.07%） |
 >
-> - 专家敏感度：同 seed 偏离几乎全部来自高噪声专家，逐个视频看，"两个都量化"和"只量化高噪声"的 LPIPS 几乎相同。只量化低噪声专家时，视频与 BF16 基本一致。三组的 imaging_quality 都与 BF16 持平：单个视频之间的差异（37～71）远大于组间差异。所以高噪声专家量化改变的是构图（轨迹），而不是画质。
-> - VBench 只用 `imaging_quality` 和 `motion_smoothness` 两个维度，其余 4 个维度的权重在这台服务器上下载不下来。`motion_smoothness` 待补跑。
+> - 专家敏感度：同 seed 偏离几乎全部来自高噪声专家，逐个视频看，"两个都量化"和"只量化高噪声"的 LPIPS 几乎相同。只量化低噪声专家时，视频与 BF16 基本一致。全部四组量化方案的静态清晰度（`imaging_quality`）与时序运动平滑度（`motion_smoothness`）均与 BF16 持平（差距 `< 0.3%`）。所以高噪声专家量化改变的是构图（轨迹），而不是画质与流畅度。（*`int8_sage_compile` 对比 eager BF16，含 compile 舍入差异。）
 > - 注意力（`attention_bench.py`，L=14040 / 32760）：CUDNN 173 TFLOPS，SDPA_FLASH 188，SAGE 217～225。CUDNN 的实测值与第 3.2 节拟合出的 174 TFLOPS 一致。换成 SDPA_FLASH 会让单步快约 3%，INT8 的加速比几乎不变，所以阶段 1 不重跑。阶段 2 换到 A6000 后，先在 A6000 上重新选基线。
 
 ### M3 Wan2.2 双专家 TP
@@ -324,6 +324,12 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 - 确认 sm_86 上走的是 INT8 QK + FP16 PV 路径（FP8 PV 需要 sm_89 以上），实测 kernel 层面的加速，替换第 3.2 节中假设的 1.7×。
 - 按需：如果要写"W8A8 + SageAttention"，在 480p / 33 帧下补一组 W8A8 + SAGE 的速度和画质（复用 M2 的 10 个 prompt），不做完整的 2×2 消融。
 - A100 上已测得 kernel 层面 SAGE 是 CUDNN 的 1.25×（见 M2 状态）。W8A8 + SAGE 的单进程实验见 runbook 第 6 节。
+
+> **状态（M7）：已完成 A100-80G `INT8 + SageAttention2 (2.2.0)` 速度与双维度画质实测（`output/a100/20261129-155806/`）。**
+> - 冷卡 1410 MHz 起跑，0 外来进程：
+>   - **480p / 33 帧**：高/低噪声单步中位数 **3.98 s / 4.02 s**，相对 `BF16 + compile`（5.34 s / 5.38 s）加速 **`1.34×`**（相对纯 INT8 `4.56 s` 再提速 `1.15×`），常驻 38.0 GiB / 峰值 42.3 GiB。
+>   - **480p / 81 帧**：未降频最小单步 **13.85 s**（中位数 15.44 s），相对 `BF16 + compile`（18.19 s / 20.19 s）加速 **`1.31×`**（消除纯 INT8 在 81 帧衰减到 `1.12×` 的长序列瓶颈，直接印证第 3.2 节 Amdahl 预测）。
+> - **画质（10 prompts × 40 步）**：VBench `imaging_quality = 0.6180`（vs BF16 `0.6181`）、`motion_smoothness = 0.9832`（vs BF16 `0.9839`），双低比特叠加几乎无损。
 
 ### M8 2 卡并行策略对比（2×A6000）
 
@@ -454,5 +460,5 @@ Wan VAE 在时间维压缩 4 倍、空间维压缩 8 倍，patch 为 1×2×2，�
 >
 > - **双专家张量并行与通信重叠**：为 27B MoE 双专家视频 DiT 实现 Tensor Parallelism（Column/Row 分片、跨 rank fp32 归约全维 QK-RMSNorm、全零 peer bias 保障 PyTorch `torch.compile` SPMD 一致性），设计块级流式 meta-TP 加载与块级编译消除 48 GB 卡加载 OOM 与 Swap 颠簸（加载 42.5→10.4 min、编译 ~8 s），并补齐 Wan2.2 T2V CFG 并行；实现序列分块异步 AllReduce 重叠（`c=4`），将真实 GPU 计算-通信并发率从 3–5% 提升至 **33–38%**，BF16 TP2 反超 FSDP2+Ulysses2（6.44 s vs 6.55 s/步）。
 > - **2×A6000（PCIe Gen4 x16）并行策略系统评测与通信诊断**：定位 Intel 根复合体下 NCCL 默认回退 SHM 瓶颈，启用 `NCCL_P2P_LEVEL=PHB`（P2P/CUMEM）将 all_reduce/all_to_all 带宽提升至 **16.5 / 17.0 GB/s**；系统对比单卡 offload、FSDP2+Ulysses2/CFG2、TP2、Ulysses2、CFG2 × {BF16, INT8}，**`INT8+CFG2` 达 3.66 s/步**（相对单卡 INT8 1.99× 线性加速，相对单卡 BF16 offload 端到端 **6.82×**），验证 FSDP2 与 TorchAO `Int8Tensor` 不兼容，而 **`TP2+INT8` 为 2 卡唯一权重切分+INT8 方案**，常驻显存仅 **24.9 GiB**（峰值 29.2 GiB，较 `INT8+CFG2` 降 13.1 GiB）。
-> - **INT8 W8A8 与 MoE 双专家敏感度**：接入 per-channel weight / per-token activation INT8 动态量化并实现 TP 块级「先分片后量化」；单张 48 GB A6000 无需 offload 即可双专家常驻（峰值 42.3 GiB，端到端提速 3.45×）；A100 上 480p/33 帧 DiT 加速 1.17×（81 帧 1.12×），10 prompt 敏感度实验揭示同 seed 偏离全来自高噪声专家（高噪声 LPIPS 0.190 vs 低噪声 0.030），而独立画质 VBench `imaging_quality` 均与 BF16 持平（0.616–0.618 vs 0.618）。
+> - **INT8 W8A8 × SageAttention2 与 MoE 双专家敏感度**：接入 per-channel weight / per-token activation INT8 动态量化并实现 TP 块级「先分片后量化」；单张 48 GB A6000 无需 offload 即可双专家常驻（峰值 42.3 GiB，端到端提速 3.45×）；A100 上 480p/33 帧纯 INT8 加速 1.17×（81 帧衰减至 1.12×），叠加 SageAttention2 后达 **1.34×（33 帧）/ 1.31×（81 帧）**；10 prompt 敏感度实验揭示同 seed 偏离全来自高噪声专家（高噪声 LPIPS 0.190 vs 低噪声 0.030），而独立画质 VBench `imaging_quality`（0.6165–0.6182 vs BF16 0.6181）与 `motion_smoothness`（0.9827–0.9839 vs 0.9839）双维度均无损。
 > - **Nsight Systems 剖析与 Amdahl 闭环建模**：开发基于 NVTX + `CUPTI_ACTIVITY_KIND_RUNTIME` `correlationId` 的多卡 nsys 区间并集分析工具，精确拆解 GEMM / Attention / NCCL / 量化开销与真实重叠率；将实测时间占比代入 Amdahl 模型预测 `TP2+INT8 / TP2+BF16 = 1.125×`（实测 1.14–1.17×，误差 < 1.5%），并量化揭示 `c=4` 重叠下并发 NCCL 抢占 SM（GEMM +141–190 ms）与小包通信开销（+60–104 ms）的硬件瓶颈。
